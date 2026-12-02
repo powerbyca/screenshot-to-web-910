@@ -1,23 +1,33 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { ClientOnly, createFileRoute } from "@tanstack/react-router";
+import { MetaOS } from "@/components/jarvis/MetaOS";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Jarvis Meta-OS · Power by CA" },
+      { name: "description", content: "Palco fluido, telemetria à prova de foto e controle soberano da frota Power by CA." },
+      { property: "og:title", content: "Jarvis Meta-OS · Power by CA" },
+      { property: "og:description", content: "Palco fluido, telemetria à prova de foto e controle soberano da frota Power by CA." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
+/** Casca SSR estática e idêntica ao primeiro frame — sem dados, sem browser APIs. */
+function StaticShell() {
+  return (
+    <div className="tech-grid flex min-h-dvh items-center justify-center">
+      <div className="size-24 rounded-full border border-amber/30" aria-hidden />
+    </div>
+  );
+}
+
 function Index() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <ClientOnly fallback={<StaticShell />}>
+      <MetaOS />
+    </ClientOnly>
   );
 }

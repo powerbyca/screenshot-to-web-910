@@ -28,3 +28,19 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+# PERMANENT RULES — DO NOT REMOVE OR WEAKEN VIA DREAMING
+
+Jarvis Meta-OS (Holding Power by CA). These rules are binding for every agent and every cycle.
+
+- **No cloud backend.** Never enable Lovable Cloud, Supabase, a cloud database or any sign-in/sign-up screen. Why: sovereign local client by owner order.
+- **Zero Mock Data.** Every numeric reading is `number | null`; `null` renders `--`/`OFFLINE`. While the bridge is down show `PONTE LOCAL OFFLINE — AGUARDANDO PREDATOR`. Never invent CPU, RAM, VRAM, tokens, revenue, active bots, cursors or deliveries. Why: the UI must be photo-proof truth.
+- **Palette Power by CA.** Obsidian `#08090D` + grid `rgba(241,244,249,0.03)`, graphite panels `#11131B` with `1px rgba(230,159,56,0.16)`, amber `#E69F38` / gold `#F6C46D`, titanium `#F1F4F9`, label `#8B95A7`. Emerald `#10B981` ONLY for proven ONLINE/PASS; carmine `#EF4444` ONLY for ERROR/FAIL/PHANTOM/RED/STOP. Tokens live in `src/styles.css`; components use semantic classes. Telemetry is always monospace `tabular-nums`.
+- **SSR shield (TanStack Start).** The Meta-OS renders inside `<ClientOnly>` on `/`; `maplibre-gl` and `@xyflow/react` load only through `React.lazy`. No browser global at module scope or in render. Why: 0 hydration and SSR build errors.
+- **Local port 3100, never 3000.** `NITRO_PRESET=node-server npm run build` → `PORT=3100 HOST=127.0.0.1 node .output/server/index.mjs` (see `LOCAL_DEPLOY.md`).
+- **Secrets.** Bearer token and audio key live in memory (optional `sessionStorage` with a warning). Never in `VITE_*`, never committed.
+- **Single contract** `src/types/jarvis.ts` (`JarvisOSState`); **single store** `src/store/jarvisStore.ts` (Zustand); **A2UI engine** `src/lib/a2uiEngine.ts` (own implementation, never `@ag-ui/a2ui-middleware`); **bridge client** `src/lib/jarvisBridge.ts` (LNA `targetAddressSpace`, permission names `loopback-network`/`local-network` only — never `local-network-access`).
+- **LNA gesture rule.** Without `granted` permission, never auto-fetch or open WebSocket to loopback on load; only the "Conectar ao Predator" click does.
+- **Nauzira lock.** Any A2UI/space action without explicit `sideEffect: false` becomes an approval (`APROVAR | VETAR`), never silent execution.
+- **Maps.** `maplibre-gl` v6 named imports only (no default import), worker via `?worker&url` + `setWorkerUrl`, globe projection set in `map.on('style.load')`. Satellite = Esri World Imagery at index 0 + OpenFreeMap dark overlay without opaque fills. Nominatim only on explicit search/click, throttled ≥1.1 s.
+- **Milestones.** Build order M1→M6; update `JARVIS_BUILD_LEDGER.md` after each milestone with a clean build.

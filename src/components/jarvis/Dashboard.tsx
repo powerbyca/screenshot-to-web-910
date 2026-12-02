@@ -1,0 +1,185 @@
+import { lazy, Suspense } from "react";
+import { ClientOnly } from "@tanstack/react-router";
+import {
+  BookOpen, BrainCircuit, Briefcase, Bug, Clapperboard, Code2, Cpu, Github, Globe, Globe2, HardDrive, Heart, Landmark,
+  MessagesSquare, MonitorPlay, Network, RadioTower, ShoppingBag, Sigma, Smartphone, Sparkles, SplitSquareHorizontal,
+  type LucideIcon,
+} from "lucide-react";
+import { useJarvis } from "@/store/jarvisStore";
+import { DOCK_GROUPS, findSpace, type DockSpace } from "@/lib/catalog";
+import { cn } from "@/lib/utils";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { StudioSpace } from "./spaces/StudioSpace";
+import { VideoFlowSpace } from "./spaces/VideoFlowSpace";
+import { ExplainerSpace } from "./spaces/ExplainerSpace";
+import { BeforeAfterSpace, ColabSpace, EbooksSpace } from "./spaces/MediaSpaces";
+import { OpsSpace } from "./spaces/OpsSpace";
+import { BibleView } from "./BibleView";
+import { Pill } from "./primitives";
+
+const MesaDiretora = lazy(() => import("./MesaDiretora"));
+const SecondBrain = lazy(() => import("./SecondBrain"));
+
+const ICONS: Record<string, LucideIcon> = {
+  MonitorPlay, Network, BrainCircuit, Globe2, Github, Bug, Briefcase, Heart, Code2, Clapperboard, Sigma, Cpu, BookOpen,
+  SplitSquareHorizontal, ShoppingBag, Globe, RadioTower, Landmark, HardDrive, MessagesSquare, Smartphone, Sparkles,
+};
+
+function GraphFallback() {
+  return <div className="glass h-[70vh] min-h-[540px] w-full rounded-lg" />;
+}
+
+function SpaceSummaryGrid() {
+  const spaces = useJarvis((s) => s.spaces);
+  const setUI = useJarvis((s) => s.setUI);
+  return (
+    <div className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6">
+      {DOCK_GROUPS.slice(1).flatMap((g) => g.spaces).map((sp) => {
+        const st = spaces[sp.id];
+        const Icon = ICONS[sp.icon] ?? Sparkles;
+        const live = !!st && (!!st.frame || !!st.streamUrl);
+        const cursors = st?.cursors.filter((c) => Date.now() - c.at < 15000).length ?? 0;
+        return (
+          <button
+            key={sp.id}
+            type="button"
+            onClick={() => setUI({ activeSpace: sp.id })}
+            className="glass grid min-w-0 gap-1 rounded-lg p-2 text-left hover:border-amber/40"
+          >
+            <div className="flex min-w-0 items-center gap-1.5">
+              <Icon className="size-3.5 shrink-0 text-amber" />
+              <span className="truncate text-[11px] text-titanium">{sp.label}</span>
+            </div>
+            <div className="flex gap-1">
+              <Pill tone={live ? "ok" : "muted"}>{live ? "STREAM" : "--"}</Pill>
+              <Pill tone={cursors ? "amber" : "muted"}>{cursors} cursores</Pill>
+            </div>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function SpaceContent({ space }: { space: DockSpace }) {
+  switch (space.kind) {
+    case "studio-hub":
+      return (
+        <div className="grid gap-3">
+          <SpaceSummaryGrid />
+          <StudioSpace spaceId="studio-hub" />
+        </div>
+      );
+    case "mesa":
+      return (
+        <ClientOnly fallback={<GraphFallback />}>
+          <Suspense fallback={<GraphFallback />}>
+            <MesaDiretora />
+          </Suspense>
+        </ClientOnly>
+      );
+    case "brain":
+      return (
+        <ClientOnly fallback={<GraphFallback />}>
+          <Suspense fallback={<GraphFallback />}>
+            <SecondBrain />
+          </Suspense>
+        </ClientOnly>
+      );
+    case "bible":
+      return <BibleView />;
+    case "studio":
+      return <StudioSpace spaceId={space.id} />;
+    case "video-flow":
+      return <VideoFlowSpace />;
+    case "explainer":
+      return <ExplainerSpace />;
+    case "colab":
+      return <ColabSpace />;
+    case "ebooks":
+      return <EbooksSpace />;
+    case "before-after":
+      return <BeforeAfterSpace />;
+    case "ops":
+      return <OpsSpace def={space} />;
+  }
+}
+
+function Dock() {
+  const active = useJarvis((s) => s.ui.activeSpace);
+  const setUI = useJarvis((s) => s.setUI);
+  return (
+    <nav aria-label="Dock de espaços dedicados" className="hidden w-64 shrink-0 lg:block">
+      <div className="glass sticky top-[112px] max-h-[calc(100dvh-124px)] overflow-y-auto rounded-lg p-2">
+        {DOCK_GROUPS.map((g, gi) => (
+          <div key={g.id} className={cn(gi > 0 && "mt-3 border-t border-hairline pt-3")}>
+            <div className="telemetry px-2 pb-1 text-[9px] tracking-[0.2em] text-label uppercase">
+              {gi + 1} · {g.label}
+            </div>
+            <ul className="grid gap-0.5">
+              {g.spaces.map((sp) => {
+                const Icon = ICONS[sp.icon] ?? Sparkles;
+                const on = active === sp.id;
+                return (
+                  <li key={sp.id}>
+                    <button
+                      type="button"
+                      onClick={() => setUI({ activeSpace: sp.id })}
+                      aria-current={on ? "page" : undefined}
+                      className={cn(
+                        "flex w-full min-w-0 items-center gap-2 rounded px-2 py-1.5 text-left text-[12px]",
+                        on ? "bg-amber/15 text-gold" : "text-titanium/85 hover:bg-accent",
+                      )}
+                    >
+                      <Icon className={cn("size-3.5 shrink-0", on ? "text-amber" : "text-label")} />
+                      <span className="truncate">{sp.label}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </nav>
+  );
+}
+
+function MobileDock() {
+  const active = useJarvis((s) => s.ui.activeSpace);
+  const setUI = useJarvis((s) => s.setUI);
+  return (
+    <div className="lg:hidden">
+      <Select value={active} onValueChange={(v) => setUI({ activeSpace: v })}>
+        <SelectTrigger className="w-full border-hairline" aria-label="Escolher espaço">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent className="border-hairline bg-card">
+          {DOCK_GROUPS.map((g, gi) => (
+            <SelectGroup key={g.id}>
+              <SelectLabel className="telemetry text-[10px] text-label">{gi + 1} · {g.label}</SelectLabel>
+              {g.spaces.map((sp) => (
+                <SelectItem key={sp.id} value={sp.id}>{sp.label}</SelectItem>
+              ))}
+            </SelectGroup>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  );
+}
+
+export function Dashboard() {
+  const activeId = useJarvis((s) => s.ui.activeSpace);
+  const space = findSpace(activeId) ?? DOCK_GROUPS[0]!.spaces[0]!;
+  return (
+    <div className="flex gap-3 p-3">
+      <Dock />
+      <main className="grid min-w-0 flex-1 content-start gap-3">
+        <MobileDock />
+        <h1 className="text-lg font-semibold tracking-wide text-titanium">{space.label}</h1>
+        <SpaceContent space={space} />
+      </main>
+    </div>
+  );
+}
