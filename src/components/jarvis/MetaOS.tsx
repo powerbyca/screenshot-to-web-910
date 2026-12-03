@@ -9,6 +9,9 @@ import { Dashboard } from "./Dashboard";
 import { AutomotiveMode } from "./AutomotiveMode";
 import { BootSplash, FloatingBubble, MiniJarvisPreview } from "./BootSplash";
 import { BotRoom } from "./BotRoom";
+import { Atmosphere } from "./Atmosphere";
+import { ensureCoreLayers } from "./hudCore";
+import { cn } from "@/lib/utils";
 
 const BOOT_KEY = "jarvis.booted";
 
@@ -18,6 +21,7 @@ export function MetaOS() {
   const setUI = useJarvis((s) => s.setUI);
 
   useEffect(() => {
+    ensureCoreLayers();
     loadPersistedConfig();
     if (sessionStorage.getItem(BOOT_KEY)) setUI({ bootDone: true });
     void autoConnectIfGranted();
@@ -31,7 +35,8 @@ export function MetaOS() {
   const finishPreview = useCallback(() => setUI({ bootPreview: false, bubbleVisible: true }), [setUI]);
 
   return (
-    <div className="tech-grid min-h-dvh overflow-x-hidden text-titanium">
+    <div className={cn("relative isolate min-h-dvh overflow-x-hidden text-titanium", ui.mode === "dashboard" ? "tech-grid" : "bg-obsidian")}>
+      {ui.mode !== "dashboard" && <Atmosphere />}
       {!ui.bootDone && <BootSplash onDone={finishBoot} />}
       {ui.bootPreview && <MiniJarvisPreview onDone={finishPreview} />}
       <TelemetryBar />

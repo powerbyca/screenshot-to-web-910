@@ -20,7 +20,7 @@ import { Pill } from "./primitives";
 const MesaDiretora = lazy(() => import("./MesaDiretora"));
 const SecondBrain = lazy(() => import("./SecondBrain"));
 
-const ICONS: Record<string, LucideIcon> = {
+export const SPACE_ICONS: Record<string, LucideIcon> = {
   MonitorPlay, Network, BrainCircuit, Globe2, Github, Bug, Briefcase, Heart, Code2, Clapperboard, Sigma, Cpu, BookOpen,
   SplitSquareHorizontal, ShoppingBag, Globe, RadioTower, Landmark, HardDrive, MessagesSquare, Smartphone, Sparkles,
 };
@@ -36,7 +36,7 @@ function SpaceSummaryGrid() {
     <div className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6">
       {DOCK_GROUPS.slice(1).flatMap((g) => g.spaces).map((sp) => {
         const st = spaces[sp.id];
-        const Icon = ICONS[sp.icon] ?? Sparkles;
+        const Icon = SPACE_ICONS[sp.icon] ?? Sparkles;
         const live = !!st && (!!st.frame || !!st.streamUrl);
         const cursors = st?.cursors.filter((c) => Date.now() - c.at < 15000).length ?? 0;
         return (
@@ -61,7 +61,7 @@ function SpaceSummaryGrid() {
   );
 }
 
-function SpaceContent({ space }: { space: DockSpace }) {
+export function SpaceContent({ space }: { space: DockSpace }) {
   switch (space.kind) {
     case "studio-hub":
       return (
@@ -118,7 +118,7 @@ function Dock() {
             </div>
             <ul className="grid gap-0.5">
               {g.spaces.map((sp) => {
-                const Icon = ICONS[sp.icon] ?? Sparkles;
+                const Icon = SPACE_ICONS[sp.icon] ?? Sparkles;
                 const on = active === sp.id;
                 return (
                   <li key={sp.id}>

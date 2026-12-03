@@ -18,7 +18,7 @@ export const Route = createFileRoute("/")({
 /** Casca SSR estática e idêntica ao primeiro frame — sem dados, sem browser APIs. */
 function StaticShell() {
   return (
-    <div className="tech-grid flex min-h-dvh items-center justify-center">
+    <div className="jarvis-atmosphere flex min-h-dvh items-center justify-center">
       <div className="size-24 rounded-full border border-amber/30" aria-hidden />
     </div>
   );

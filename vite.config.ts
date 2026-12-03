@@ -13,7 +13,10 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 export default defineConfig({
   vite: {
     // Slot opcional da abertura: detectado em build para nunca gerar 404 no console.
-    define: { __INTRO_MP4__: JSON.stringify(existsSync("public/intro-powerbyca.mp4")) },
+    define: {
+      __INTRO_MP4__: JSON.stringify(existsSync("public/intro-powerbyca.mp4")),
+      __CORE_LOOP_MP4__: JSON.stringify(existsSync("public/jarvis-core-loop.mp4")),
+    },
   },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).

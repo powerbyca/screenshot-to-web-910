@@ -37,3 +37,12 @@ Ordem obrigatória: M1 → M2 → M3 → M4 → M5 → M6. Cada marco só fecha 
 ## PONTO EXATO DE RETOMADA MULTI-CICLO
 - Todos os 6 marcos fechados neste ciclo. Nada pendente de construção.
 - Próximo passo quando houver créditos: validar contra a ponte real no Predator (rodar `PORT=3100`), ajustar nomes de campos dos eventos `telemetry`/`fleet` se a Jarvis OS Bridge usar chaves diferentes (mapa em `ingestTelemetry` de `src/lib/jarvisBridge.ts`).
+
+## Correção Integral — Núcleo Fotorrealista (2026-12-03)
+
+- **Orbe:** desenho vetorial removido. `hudCore.ts` agora corta a fotografia real (`src/assets/jarvis-core.webp`) em 3 camadas — anel externo horário, engrenagens anti-horário, esfera central rígida — com máscara radial e `mix-blend-mode: screen`. O texto ilegível que vinha impresso no anel da fotografia foi apagado. Estados: OFFLINE giro suave/brilho contido, STANDBY nominal, LISTENING brilho pelo `AnalyserNode` (sem deformar), REASONING/EXECUTING halo Esmeralda, STOPPING/INTERRUPT pulso Carmim. Slot opcional `public/jarvis-core-loop.mp4` (define `__CORE_LOOP_MP4__`).
+- **Fundo vivo:** `Atmosphere.tsx` — névoas radiais lentas + canvas 2D de partículas nascendo do Orbe; grade removida do Palco Fluido e do BYD (permanece só no Dashboard).
+- **Palco Fluido Espacial:** lâminas frameless (`blade`), 1 em Foco Frontal + Cascata Lateral (faixa horizontal em telas estreitas), arrastar, Guardar na bandeja orbital, lançador lateral de módulos reais. Regras em `src/lib/stage.ts` (`src/test/stage.test.ts`).
+- **Mantido:** `forceColorMode="dark"` no grafo (a versão instalada de `@xyflow/react` não tem `colorMode`); itens da seção 5 já aplicados na lapidação anterior.
+- **Não verificado:** reação ao microfone, halo Esmeralda e pulso Carmim (dependem da ponte no Predator); vídeo `jarvis-core-loop.mp4` (sem arquivo).
+- Zero Mock Data e Zero Supabase/Cloud preservados.

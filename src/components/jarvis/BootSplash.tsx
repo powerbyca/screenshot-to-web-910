@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useJarvis } from "@/store/jarvisStore";
 import { playBootAudio } from "@/lib/bootAudio";
-import { clamp01, drawHudCore, easeOut, frac, hash, lerp, readHudPalette, rgba, startHudLoop, TAU, type Rgb } from "./hudCore";
+import { clamp01, CORE_FIT, drawHudCore, easeOut, frac, hash, lerp, readHudPalette, rgba, startHudLoop, TAU, type Rgb } from "./hudCore";
 
 const TOTAL_S = 4.5;
 const PREVIEW_MS = 3000;
@@ -215,10 +215,10 @@ function VectorIntro({ onDone }: { onDone: () => void }) {
       if (t < 0.6) {
         alpha = 1;
         ringDraw = easeOut(t / 0.6);
-        reveal = ringDraw / 9;
+        reveal = ringDraw / 3;
       } else if (t < 2) {
         alpha = 1;
-        reveal = 1 / 9 + (8 / 9) * easeOut(seg(t, 0.6, 1.4));
+        reveal = 1 / 3 + (2 / 3) * easeOut(seg(t, 0.6, 1.4));
       } else if (t < 2.7) {
         const q = seg(t, 2, 2.7);
         R = R0 * (1 + q * q * 5);
@@ -227,7 +227,7 @@ function VectorIntro({ onDone }: { onDone: () => void }) {
         if (!target) {
           const el = document.querySelector<HTMLElement>("[data-orb-core]");
           const rect = el?.getBoundingClientRect();
-          target = rect && rect.width > 0 ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, r: rect.width * 0.46 } : { x: cx, y: cy, r: R0 * 0.5 };
+          target = rect && rect.width > 0 ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, r: rect.width * CORE_FIT } : { x: cx, y: cy, r: R0 * 0.5 };
         }
         const e = easeOut(seg(t, 3.7, 4.5));
         R = lerp(R0 * 1.3, target.r, e);
@@ -293,7 +293,7 @@ function VectorIntro({ onDone }: { onDone: () => void }) {
   }, [onDone]);
 
   return (
-    <div ref={rootRef} className="tech-grid absolute inset-0">
+    <div ref={rootRef} className="jarvis-atmosphere absolute inset-0">
       <canvas ref={canvasRef} className="absolute inset-0 size-full" aria-hidden />
       <div
         ref={titleRef}
@@ -413,7 +413,7 @@ export function MiniJarvisPreview({ onDone }: { onDone: () => void }) {
       spin += (reduced ? 0 : 0.7) * dt;
       progress = lerp(progress, stepRef.current / INSTALL_STEPS.length, Math.min(1, dt * 6));
       ctx.clearRect(0, 0, PREVIEW_SIZE, PREVIEW_SIZE);
-      drawHudCore(ctx, c, c, PREVIEW_SIZE * 0.43, { pal, t, spin, energy: 0.95 });
+      drawHudCore(ctx, c, c, PREVIEW_SIZE * CORE_FIT, { pal, t, spin, energy: 0.95 });
       ctx.lineWidth = 3;
       ctx.lineCap = "round";
       ctx.strokeStyle = rgba(pal.gold, 1);
@@ -429,7 +429,7 @@ export function MiniJarvisPreview({ onDone }: { onDone: () => void }) {
         className="flex flex-col items-center gap-6"
         style={shrinking ? { animation: "bubble-shrink 600ms cubic-bezier(.7,0,.3,1) forwards" } : undefined}
       >
-        <canvas ref={canvasRef} className="text-amber" style={{ width: PREVIEW_SIZE, height: PREVIEW_SIZE }} aria-hidden />
+        <canvas ref={canvasRef} className="text-amber mix-blend-screen" style={{ width: PREVIEW_SIZE, height: PREVIEW_SIZE }} aria-hidden />
         {!shrinking && (
           <>
             <div className="text-center">

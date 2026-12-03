@@ -319,8 +319,19 @@ export interface RunState {
 export type ViewMode = "stage" | "dashboard" | "automotive";
 export type PermissionMode = "background" | "direct";
 
+/** Palco Fluido Espacial: módulos abertos como lâmina, Foco Frontal e bandeja orbital. */
+export interface StageState {
+  /** ids de espaços do catálogo abertos como lâmina */
+  modules: string[];
+  /** chave da lâmina em Foco Frontal (`s:<surfaceId>` | `m:<spaceId>`) */
+  focus: string | null;
+  /** chaves guardadas na bandeja orbital */
+  stowed: string[];
+}
+
 export interface UIState {
   mode: ViewMode;
+  stage: StageState;
   activeSpace: string;
   bootDone: boolean;
   bootPreview: boolean;

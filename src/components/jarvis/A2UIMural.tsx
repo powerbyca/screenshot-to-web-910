@@ -1,11 +1,11 @@
 import { lazy, Suspense } from "react";
 import { ClientOnly } from "@tanstack/react-router";
-import { File, Folder, X } from "lucide-react";
+import { File, Folder } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useJarvis } from "@/store/jarvisStore";
 import { dispatchAction, parseAction, resolveProps, type A2UIComponent, type A2UISurface } from "@/lib/a2uiEngine";
 import { requestLocalApproval } from "./NauziraBar";
-import { Awaiting, Panel } from "./primitives";
+import { Awaiting } from "./primitives";
 
 const SatelliteGlobe = lazy(() => import("./SatelliteGlobe"));
 
@@ -151,30 +151,15 @@ function ComponentView({ comp, surface }: { comp: A2UIComponent; surface: A2UISu
   );
 }
 
-export function A2UIMural() {
-  const surfaces = useJarvis((s) => s.a2ui);
-  const applyA2UI = useJarvis((s) => s.applyA2UI);
-  return (
-    <div className="grid w-full gap-3">
-      {surfaces.order.map((id) => {
-        const surface = surfaces.surfaces[id];
-        if (!surface) return null;
-        const root = surface.components[surface.rootId];
-        const title = root && typeof root["title"] === "string" ? root["title"] : root?.component ?? "Surface";
-        return (
-          <Panel
-            key={id}
-            title={title}
-            right={
-              <button type="button" aria-label="Fechar surface" onClick={() => applyA2UI({ kind: "deleteSurface", surfaceId: id })} className="text-label hover:text-titanium">
-                <X className="size-4" />
-              </button>
-            }
-          >
-            {root ? <ComponentView comp={root} surface={surface} /> : <Awaiting>Aguardando updateComponents</Awaiting>}
-          </Panel>
-        );
-      })}
-    </div>
-  );
+export function surfaceTitle(surface: A2UISurface | undefined): string {
+  const root = surface?.components[surface.rootId];
+  return root && typeof root["title"] === "string" ? root["title"] : (root?.component ?? "Surface");
+}
+
+/** Conteúdo de uma surface A2UI, sem moldura: a lâmina do Palco Fluido é quem a envolve. */
+export function SurfaceBody({ surfaceId }: { surfaceId: string }) {
+  const surface = useJarvis((s) => s.a2ui.surfaces[surfaceId]);
+  if (!surface) return null;
+  const root = surface.components[surface.rootId];
+  return root ? <ComponentView comp={root} surface={surface} /> : <Awaiting>Aguardando updateComponents</Awaiting>;
 }

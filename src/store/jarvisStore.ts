@@ -14,12 +14,14 @@ import type {
   RunState,
   SecondBrainState,
   SpaceState,
+  StageState,
   Telemetry,
   UIState,
 } from "@/types/jarvis";
 import { applyEnvelope, type A2UIEnvelope } from "@/lib/a2uiEngine";
 import { detectPhantom } from "@/lib/fleet";
 import { BIBLE_BLOCK_IDS } from "@/lib/catalog";
+import { closeBlade, emptyStage, focusBlade, surfaceKey } from "@/lib/stage";
 
 export const DEFAULT_URLS: ConnectionUrls = {
   gateway: "http://127.0.0.1:8642",
@@ -128,6 +130,7 @@ const emptyRun = (): RunState => ({
 
 const emptyUI = (): UIState => ({
   mode: "stage",
+  stage: emptyStage(),
   activeSpace: "studio-hub",
   bootDone: false,
   bootPreview: false,
@@ -165,6 +168,8 @@ export interface JarvisActions {
   applyA2UI: (env: A2UIEnvelope) => void;
   clearA2UI: () => void;
   setUI: (p: Partial<UIState>) => void;
+  /** Aplica uma regra pura de `src/lib/stage.ts` ao Palco Fluido. */
+  updateStage: (fn: (st: StageState) => StageState) => void;
 }
 
 export type JarvisStore = JarvisOSState & JarvisActions;
@@ -256,9 +261,18 @@ export const useJarvis = create<JarvisStore>()((set) => ({
         transcript: s.run.transcript.map((m) => (m.id === id ? { ...m, text: m.text + delta } : m)),
       },
     })),
-  applyA2UI: (env) => set((s) => ({ a2ui: applyEnvelope(s.a2ui, env, Date.now()) })),
+  applyA2UI: (env) =>
+    set((s) => {
+      const key = surfaceKey(env.surfaceId);
+      let stage = s.ui.stage;
+      // surface nova nasce em Foco Frontal; surface apagada sai do palco e da bandeja
+      if (env.kind === "createSurface" && !s.a2ui.surfaces[env.surfaceId]) stage = focusBlade(stage, key);
+      if (env.kind === "deleteSurface") stage = closeBlade(stage, key);
+      return { a2ui: applyEnvelope(s.a2ui, env, Date.now()), ui: { ...s.ui, stage } };
+    }),
   clearA2UI: () => set({ a2ui: { surfaces: {}, order: [] } }),
   setUI: (p) => set((s) => ({ ui: { ...s.ui, ...p } })),
+  updateStage: (fn) => set((s) => ({ ui: { ...s.ui, stage: fn(s.ui.stage) } })),
 }));
 
 /** Estado visual do Orbe derivado do estado real (sem inventar atividade). */
