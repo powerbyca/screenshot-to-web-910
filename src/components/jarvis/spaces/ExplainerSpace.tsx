@@ -30,15 +30,25 @@ export function ExplainerSpace() {
     toast(`Segundo ${sec}s marcado`, { description: sent ? "Feedback enviado ao agente para gerar v2." : "Ponte offline: marcado só localmente." });
   };
 
+  // atalho M: listener único (deps estáveis) lendo sempre a versão atual de `mark`
+  const markRef = useRef(mark);
+  useEffect(() => {
+    markRef.current = mark;
+  });
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA") return;
-      if (e.key === "m" || e.key === "M") mark();
+      if (e.key !== "m" && e.key !== "M") return;
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+      const el = e.target as HTMLElement | null;
+      const tag = el?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || el?.isContentEditable) return;
+      // nunca dispara com Dialog/Sheet aberto
+      if (document.querySelector('[role="dialog"], [role="alertdialog"]')) return;
+      markRef.current();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  });
+  }, []);
 
   return (
     <div className="grid gap-3 xl:grid-cols-[300px_minmax(0,1fr)]">

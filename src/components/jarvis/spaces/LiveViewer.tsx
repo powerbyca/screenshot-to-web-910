@@ -1,8 +1,9 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Hand, MonitorX, Square } from "lucide-react";
 import { toast } from "sonner";
 import { emptySpace, useJarvis } from "@/store/jarvisStore";
-import { sendControlEvent, stopRun } from "@/lib/jarvisBridge";
+import { addressSpaceFor, sendControlEvent, stopRun, type LnaRequestInit } from "@/lib/jarvisBridge";
+import type { BotCursor } from "@/types/jarvis";
 import { cn } from "@/lib/utils";
 
 /** WHEP (WebRTC-HTTP Egress) mínimo para stream real do Predator. */
@@ -21,11 +22,15 @@ function useWhep(url: string | null, enabled: boolean) {
         const offer = await pc.createOffer();
         await pc.setLocalDescription(offer);
         const token = useJarvis.getState().connection.bearerToken;
-        const res = await fetch(url, {
+        // LNA: o WHEP do Predator vive em loopback/rede local — declarar o espaço de endereço
+        const space = addressSpaceFor(url);
+        const init: LnaRequestInit = {
           method: "POST",
           headers: { "Content-Type": "application/sdp", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
           body: offer.sdp ?? "",
-        });
+        };
+        if (space !== "public") init.targetAddressSpace = space;
+        const res = await fetch(url, init);
         if (!cancelled && res.ok) await pc.setRemoteDescription({ type: "answer", sdp: await res.text() });
       } catch {
         /* stream indisponível → fallback honesto */
@@ -39,13 +44,33 @@ function useWhep(url: string | null, enabled: boolean) {
   return videoRef;
 }
 
+export const CURSOR_TTL_MS = 15000;
+
+/** Cursores vivos do espaço: a cada 1s expira e remove do estado os sem evento há mais de 15s. */
+export function useLiveCursors(spaceId: string): BotCursor[] {
+  const cursors = useJarvis((s) => s.spaces[spaceId]?.cursors);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => {
+      const at = Date.now();
+      setNow(at);
+      const st = useJarvis.getState();
+      const all = st.spaces[spaceId]?.cursors ?? [];
+      const fresh = all.filter((c) => at - c.at <= CURSOR_TTL_MS);
+      if (fresh.length !== all.length) st.patchSpace(spaceId, { cursors: fresh });
+    }, 1000);
+    return () => clearInterval(id);
+  }, [spaceId]);
+  return (cursors ?? []).filter((c) => now - c.at <= CURSOR_TTL_MS);
+}
+
 export function LiveViewer({ spaceId, className }: { spaceId: string; className?: string }) {
   const space = useJarvis((s) => s.spaces[spaceId]) ?? emptySpace();
   const patchSpace = useJarvis((s) => s.patchSpace);
-  const runActive = useJarvis((s) => s.run.status === "streaming");
+  const runActive = useJarvis((s) => s.run.status === "streaming" || s.run.status === "stopping");
   const videoRef = useWhep(space.streamUrl, space.streamKind === "webrtc");
   const hasStream = !!space.frame || (space.streamKind === "webrtc" && !!space.streamUrl);
-  const recentCursors = space.cursors.filter((c) => Date.now() - c.at < 15000);
+  const recentCursors = useLiveCursors(spaceId);
 
   const toggleTouch = () => {
     const next = !space.touchTaken;

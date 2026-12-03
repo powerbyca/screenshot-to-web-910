@@ -40,6 +40,8 @@ export interface ConnectionState {
   /** Somente memória (ou sessionStorage se o Comandante optar). Nunca VITE_*. */
   bearerToken: string | null;
   audioApiKey: string | null;
+  /** BYOK futura do Google Maps — mesma regra dos tokens (nunca VITE_*). */
+  googleMapsKey: string | null;
   persistTokensInSession: boolean;
   capabilities: string[] | null;
   isEmbeddedIframe: boolean;

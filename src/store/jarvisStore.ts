@@ -84,6 +84,7 @@ const emptyConnection = (): ConnectionState => ({
   urls: { ...DEFAULT_URLS },
   bearerToken: null,
   audioApiKey: null,
+  googleMapsKey: null,
   persistTokensInSession: false,
   capabilities: null,
   isEmbeddedIframe: false,

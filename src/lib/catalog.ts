@@ -244,3 +244,54 @@ export const FINANCE_SHORTCUTS = [
 ];
 
 export const BIBLE_BLOCK_IDS = Array.from({ length: 36 }, (_, i) => String(i).padStart(2, "0"));
+
+/** Nomes oficiais dos 7 Ecossistemas (estrutura; bots e status vêm só da ponte). */
+export const ECOSYSTEM_NAMES = [
+  "Home Office Global & Bounties",
+  "B2B Remoto & SaaS Zero-OpEx",
+  "Mini-Jarvis RMM Multi-Plataforma",
+  "Mídia, Canais Dark & Explainer Studio",
+  "Kivio Shop & Afiliados",
+  "Portal kivio.com & Publicidade",
+  "OmniLife Pessoal & BYD",
+] as const;
+
+/** Títulos estruturais oficiais da Bíblia Matriz V2.3 (status de execução vem só da ponte). */
+export const BIBLE_BLOCK_TITLES: Record<string, string> = {
+  "00": "Regra Zero & Loop de Veto",
+  "01": "Panteão Sênior & Lei Anti-Expurgo",
+  "02": "Protocolo Grill V1/V2",
+  "03": "Zero Código Manual no Chat",
+  "04": "Trava 70% & Checkpoint",
+  "05": "Responsabilidade Direta & Loop Síncrono",
+  "06": "Identidade Power by CA & Marcas Banidas",
+  "07": "Hardware Matriz (Predator RTX 5070)",
+  "08": "Governança 3 Camadas (C: / E: / Drive 5 TB)",
+  "09": "Antigravity + Hermes + OmniRoute",
+  "10": "Docker & WSL2 Zero-OpEx",
+  "11": "Dashboard Meta-OS & Zero Mock Data",
+  "12": "Túnel Multi-Dispositivo (S23 / TV / BYD)",
+  "13": "Arquitetura de Voz 1:1 (4 Portas + CPU)",
+  "14": "Varejo & Afiliados (Kivio Shop)",
+  "15": "Kivio Shop SaaS",
+  "16": "B2B Regional Remoto",
+  "17": "Mídia, Canais Dark, Flow & Explainer (Motor E)",
+  "18": "Site Power by CA, Micro-SaaS & Catálogo B2B",
+  "19": "Painel Financeiro & Protocolo Dona Nauzira",
+  "20": "Hard Caps, Memória & Módulo OmniLife",
+  "21": "Engenharia Reversa (6 Pilares)",
+  "22": "REV-01/02 & SRE por Baseline Dourado",
+  "23": "REV-03/04 Determinismo & Mídia (-23 LUFS)",
+  "24": "REV-05/10 Prospecção por Intenção",
+  "25": "REV-06 Stack SaaS Zero-OpEx",
+  "26": "REV-07/08 Qualidade Anti-IA & Tokens",
+  "27": "REV-09/11 Blindagem Anti-Injection",
+  "28": "Garimpagem, Quarentena & Briefing 07:30",
+  "29": "Pivot Estratégico & Motores A–E",
+  "30": "Arquitetura Industrial 1:1 & Anti-Banimento",
+  "31": "Cadastros Manuais & Cliente Zero",
+  "32": "Prioridades P0–P3 & Turno Noturno",
+  "33": "Autonomia Total & Semáforo de Exceções",
+  "34": "Gestão por Exceção vs. Dossiê",
+  "35": "RMM Global Ilimitado & Mini-Jarvis",
+};

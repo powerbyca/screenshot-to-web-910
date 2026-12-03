@@ -26,14 +26,17 @@ function ApprovalButtons({ id }: { id: string }) {
   );
 }
 
-/** Barra dedicada que acende sempre que há interrupt pendente. */
+/**
+ * Barra dedicada que acende sempre que há interrupt pendente.
+ * Renderizada dentro do cabeçalho (logo abaixo da telemetria): nunca cobre a barra de comando nem o STOP.
+ */
 export function NauziraBar() {
   const approvals = useJarvis((s) => s.governance.approvals);
   const first = approvals[0];
   if (!first) return null;
   return (
-    <div className="fixed inset-x-0 bottom-0 z-50 border-t border-carmine/50 bg-obsidian/95 backdrop-blur">
-      <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3">
+    <div role="alert" className="border-t border-carmine/50 bg-obsidian/95">
+      <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-2">
         <div className="flex min-w-0 items-center gap-2">
           <ShieldAlert className="size-5 shrink-0 text-carmine" />
           <div className="min-w-0">

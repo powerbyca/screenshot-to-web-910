@@ -95,6 +95,19 @@ export function ConnectionModal() {
               onChange={(e) => setConnection({ audioApiKey: e.target.value || null })}
             />
           </div>
+          <div className="grid gap-1">
+            <Label htmlFor="gmapskey" className="text-[11px] text-label">Chave Google Maps (opcional · BYOK futura)</Label>
+            <Input
+              id="gmapskey"
+              type="password"
+              autoComplete="off"
+              placeholder="Não é usada hoje — o globo roda a $0,00 sem chave"
+              className="telemetry text-[12px]"
+              value={conn.googleMapsKey ?? ""}
+              onChange={(e) => setConnection({ googleMapsKey: e.target.value || null })}
+              onBlur={saveConfig}
+            />
+          </div>
           <div className="flex items-start gap-3 rounded border border-hairline p-3">
             <Switch
               id="persist"
@@ -105,7 +118,7 @@ export function ConnectionModal() {
               }}
             />
             <Label htmlFor="persist" className="text-[12px] leading-snug font-normal">
-              Lembrar tokens nesta aba (sessionStorage). <span className="text-carmine">Aviso:</span> qualquer script desta origem poderá lê-los até fechar a aba.
+              Lembrar tokens e chaves nesta aba (sessionStorage). <span className="text-carmine">Aviso:</span> qualquer script desta origem poderá lê-los até fechar a aba.
             </Label>
           </div>
         </div>

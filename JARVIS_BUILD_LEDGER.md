@@ -10,6 +10,7 @@ Ordem obrigatória: M1 → M2 → M3 → M4 → M5 → M6. Cada marco só fecha 
 | M4 | Mesa Diretora `@xyflow/react` (4 anéis + anel de auditores, handoffs, duplicidades, saúde PASS/FAIL) | [CONCLUÍDO] |
 | M5 | Segundo Cérebro (zoom semântico, ciclo Vigília→P3→GEPA→Contradições) + Sala 1:1 (4 abas) | [CONCLUÍDO] |
 | M6 | Bíblia Matriz 00–35, Globo Satélite `maplibre-gl` v6 (Esri + OpenFreeMap + Nominatim), Financeiro seguro, Modo BYD, `LOCAL_DEPLOY.md` | [CONCLUÍDO] |
+| L1 | Lapidação visual e técnica: Orbe HUD mecânico limpo, abertura cinematográfica 5 fases + trilha Web Audio + slot `.mp4`, globo (overzoom Esri z17, CEP BrasilAPI, rótulos pt), bugs auditados, títulos oficiais (7 ecossistemas, 36 blocos) | [CONCLUÍDO] |
 
 ## Arquivos por marco
 - **M1:** `src/types/jarvis.ts`, `src/store/jarvisStore.ts`, `src/lib/a2uiEngine.ts`, `src/lib/jarvisBridge.ts`, `src/lib/fleet.ts`, `src/lib/catalog.ts`, `AGENTS.md`, testes `src/test/a2uiEngine.test.ts`, `src/test/fleet.test.ts`
@@ -18,6 +19,15 @@ Ordem obrigatória: M1 → M2 → M3 → M4 → M5 → M6. Cada marco só fecha 
 - **M4:** `src/components/jarvis/MesaDiretora.tsx`
 - **M5:** `src/components/jarvis/{SecondBrain,BotRoom}.tsx`
 - **M6:** `src/components/jarvis/{SatelliteGlobe,BibleView,AutomotiveMode}.tsx`, `src/lib/nominatim.ts`, `LOCAL_DEPLOY.md`
+- **L1:** `src/components/jarvis/{hudCore.ts,Orb,BootSplash,TelemetryBar,NauziraBar,ConnectionModal,SatelliteGlobe,MesaDiretora,SecondBrain,BibleView}.tsx`, `spaces/{LiveViewer,VideoFlowSpace,ExplainerSpace,MediaSpaces}.tsx`, `src/lib/{bootAudio,nominatim,catalog}.ts`, `src/types/globals.d.ts`, `vite.config.ts`, teste `src/test/nominatim.test.ts`
+
+## Rodada de lapidação L1 — o que mudou
+- **Orbe:** Canvas 60fps (`hudCore.ts`), engrenagens/anéis em sentidos opostos, centro sem texto. OFFLINE contido · STANDBY respira · LISTENING reage ao `AnalyserNode` real · REASONING/EXECUTING aceleram com pulsos Esmeralda · STOPPING/INTERRUPT em Carmim.
+- **Abertura (~4,5 s):** clarão + flare → disco HUD com `POWER BY CA` → túnel → voo pelo plexo com os 4 nós reais → recolhe no Orbe limpo. Clique/ESC pula; recarga da sessão pula; botão "Reproduzir Abertura" na faixa superior toca com som.
+- **Slot de vídeo:** `public/intro-powerbyca.mp4` é detectado **em build** (`__INTRO_MP4__`); presente → toca com fade de imagem e volume nos últimos 600 ms; ausente → abertura vetorial, sem requisição nem 404.
+- **Globo:** fonte Esri `maxzoom 17` + mapa `maxZoom 20` (overzoom, sem tile cinza); CEP de 8 dígitos consulta BrasilAPI v2 (ViaCEP se ela estiver fora do ar) e o Nominatim só geocodifica o endereço oficial quando faltam coordenadas; clique reverso rotula `CEP aproximado (OSM)`; rótulos `name:pt` e zoom orbital limpo.
+- **Bugs:** xyflow: a versão instalada (`@xyflow/react` 13) não tem `colorMode`; a prop oficial dela é `forceColorMode="dark"` (mantida) e o minimapa recebeu fundo escuro explícito; Trava Dona Nauzira ancorada sob a telemetria; WHEP com `targetAddressSpace`; STOP ativo em `streaming`/`stopping`; cursores expiram em 15 s (visor e timeline); atalho `M` estável e bloqueado com diálogo aberto; células `Tokens`/`Duplicidades`; `BAIXAR` desabilitado sem `url`.
+- **Zero Mock / sem nuvem:** nenhum dado fictício adicionado (títulos são estrutura; status segue `--`/`aguardando ponte`); Lovable Cloud/Supabase não ativados.
 
 ## Contratos assumidos da ponte (ajustar no Predator se divergirem)
 - Hermes: `POST /v1/runs` aceita `{model, input:[{role,content:[text|image_url]}], stream:true}` e responde SSE (AG-UI) ou `{run_id}` + `GET /v1/runs/{id}/events`.

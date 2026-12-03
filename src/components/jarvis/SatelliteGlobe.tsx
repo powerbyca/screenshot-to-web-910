@@ -15,7 +15,7 @@ import {
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import { Layers, Loader2, MapPin, Search } from "lucide-react";
 import { useJarvis } from "@/store/jarvisStore";
-import { reverseGeocode, searchAddress, type GeoResult } from "@/lib/nominatim";
+import { parseCep, reverseGeocode, searchAddress, searchCep, type GeoResult } from "@/lib/nominatim";
 import { cn } from "@/lib/utils";
 import { Pill } from "./primitives";
 
@@ -27,13 +27,34 @@ if (typeof window !== "undefined" && !workerSet) {
 
 const ESRI_ATTR = "Esri, Vantor, Earthstar Geographics, and the GIS User Community";
 const OFM_DARK = "https://tiles.openfreemap.org/styles/dark";
+/**
+ * `maxzoom: 17` na fonte: acima disso o MapLibre faz overzoom da fotografia real em vez de
+ * pedir tiles inexistentes (que voltam cinza "Map data not yet available" no interior).
+ */
+const ESRI_SOURCE_MAXZOOM = 17;
+const MAP_MAXZOOM = 20;
 const esriRaster = (service: string) => ({
   type: "raster" as const,
   tiles: [`https://server.arcgisonline.com/ArcGIS/rest/services/${service}/MapServer/tile/{z}/{y}/{x}`],
   tileSize: 256,
-  maxzoom: 19,
+  maxzoom: ESRI_SOURCE_MAXZOOM,
   attribution: ESRI_ATTR,
 });
+
+const ORBITAL_ZOOM = 4;
+/** Rótulos em português e globo limpo: abaixo do zoom orbital só países/continentes/oceanos. */
+function localizeLabels(layers: LayerSpecification[]): LayerSpecification[] {
+  return layers.map((l) => {
+    if (l.type !== "symbol" || !l.layout || !("text-field" in l.layout)) return l;
+    if (!JSON.stringify(l.layout["text-field"]).includes("name")) return l;
+    const keepInOrbit = /country|continent|ocean/i.test(l.id);
+    return {
+      ...l,
+      ...(keepInOrbit ? {} : { minzoom: Math.max(l.minzoom ?? 0, ORBITAL_ZOOM) }),
+      layout: { ...l.layout, "text-field": ["coalesce", ["get", "name:pt"], ["get", "name"]] },
+    } as LayerSpecification;
+  });
+}
 
 const SKY: SkySpecification = {
   "sky-color": "#08090D",
@@ -76,7 +97,7 @@ function esriHybridFallback(): StyleSpecification {
 
 /** Satélite na base (index 0) + vetor OpenFreeMap sem background e sem fills opacos. */
 function hybridTransform(_prev: StyleSpecification | undefined, next: StyleSpecification): StyleSpecification {
-  const kept = next.layers.filter((l) => l.type !== "background" && l.type !== "fill" && l.type !== "raster" && l.type !== "hillshade");
+  const kept = localizeLabels(next.layers.filter((l) => l.type !== "background" && l.type !== "fill" && l.type !== "raster" && l.type !== "hillshade"));
   const sym = kept.find((l) => l.type === "symbol" && l.layout && "text-font" in l.layout);
   const font = (sym && sym.type === "symbol" && sym.layout?.["text-font"]) || ["Noto Sans Regular"];
   const extras: LayerSpecification[] = [
@@ -112,7 +133,7 @@ function hybridTransform(_prev: StyleSpecification | undefined, next: StyleSpeci
 }
 
 function vectorTransform(_prev: StyleSpecification | undefined, next: StyleSpecification): StyleSpecification {
-  return { ...next, sky: SKY };
+  return { ...next, layers: localizeLabels(next.layers), sky: SKY };
 }
 
 function applyMode(map: MlMap, mode: LayerMode, fallback: boolean) {
@@ -171,7 +192,7 @@ export default function SatelliteGlobe({
       transformStyle: hybridTransform,
       center: center ?? [-47.9292, -15.7801],
       zoom: zoom ?? 1.6,
-      maxZoom: 19.5,
+      maxZoom: MAP_MAXZOOM,
       attributionControl: { compact: false },
     });
     mapRef.current = map;
@@ -181,6 +202,10 @@ export default function SatelliteGlobe({
     map.addControl(new GlobeControl(), "top-right");
     map.addControl(new NavigationControl({ visualizePitch: true }), "top-right");
     map.addControl(new ScaleControl({ unit: "metric" }), "bottom-left");
+    // ícones de POI ausentes no sprite do estilo: entrega um pixel transparente em vez de avisar no console
+    map.setMissingStyleImageResolver((id) => {
+      if (!map.hasImage(id)) map.addImage(id, { width: 1, height: 1, data: new Uint8Array(4) });
+    });
     map.on("error", (e) => {
       const src = (e as unknown as { sourceId?: string }).sourceId;
       const msg = e.error?.message ?? "";
@@ -203,7 +228,7 @@ export default function SatelliteGlobe({
           const esc = (s?: string) => (s ?? "--").replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
           popup.setHTML(
             r
-              ? `<div style="font-size:12px;line-height:1.5"><b>${esc(r.road)}${r.houseNumber ? `, ${esc(r.houseNumber)}` : ""}</b><br/>${esc(r.suburb)} · ${esc(r.city)}<br/>CEP ${esc(r.postcode)}<br/><span style="font-family:var(--font-mono);font-size:10px;color:#8B95A7">${ev.lngLat.lat.toFixed(6)}, ${ev.lngLat.lng.toFixed(6)} · © OpenStreetMap contributors</span></div>`
+              ? `<div style="font-size:12px;line-height:1.5"><b>${esc(r.road)}${r.houseNumber ? `, ${esc(r.houseNumber)}` : ""}</b><br/>${esc(r.suburb)} · ${esc(r.city)}<br/>CEP aproximado (OSM): ${esc(r.postcode)}<br/><span style="font-family:var(--font-mono);font-size:10px;color:#8B95A7">${ev.lngLat.lat.toFixed(6)}, ${ev.lngLat.lng.toFixed(6)} · © OpenStreetMap contributors</span></div>`
               : `<div style="font-size:12px">Sem endereço neste ponto.</div>`,
           );
         } catch {
@@ -261,9 +286,10 @@ export default function SatelliteGlobe({
     setSearching(true);
     setError(null);
     try {
-      const r = await searchAddress(query);
+      const cep = parseCep(query);
+      const r = cep ? await searchCep(cep) : await searchAddress(query);
       setResults(r);
-      if (r.length === 0) setError("Nenhum resultado.");
+      if (r.length === 0) setError(cep ? "CEP não encontrado nos Correios." : "Nenhum resultado.");
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -295,8 +321,8 @@ export default function SatelliteGlobe({
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Rua, número, esquina, bairro, cidade…"
-              aria-label="Buscar endereço"
+              placeholder="CEP, rua, número, bairro, cidade…"
+              aria-label="Buscar endereço ou CEP"
               className="h-8 min-w-0 flex-1 bg-transparent px-1 text-[13px] outline-hidden placeholder:text-label"
             />
             <button type="submit" disabled={searching} className="inline-flex h-8 items-center gap-1 rounded bg-amber px-3 text-[12px] font-semibold text-obsidian disabled:opacity-60">
@@ -309,7 +335,14 @@ export default function SatelliteGlobe({
                 <li key={i}>
                   <button type="button" onClick={() => goTo(r)} className="flex w-full items-start gap-2 px-3 py-2 text-left text-[12px] hover:bg-accent">
                     <MapPin className="mt-0.5 size-3.5 shrink-0 text-amber" />
-                    <span className="min-w-0">{r.displayName}</span>
+                    <span className="min-w-0">
+                      {r.displayName}
+                      {r.source && (
+                        <span className="telemetry mt-0.5 block text-[10px] text-label">
+                          {r.source === "correios" ? "Correios · BrasilAPI" : "CEP aproximado (OSM)"}
+                        </span>
+                      )}
+                    </span>
                   </button>
                 </li>
               ))}

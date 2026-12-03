@@ -3,7 +3,7 @@ import { ClientOnly } from "@tanstack/react-router";
 import { BookOpenCheck, ExternalLink, Globe2, Search, Wallet } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useJarvis } from "@/store/jarvisStore";
-import { FINANCE_SHORTCUTS } from "@/lib/catalog";
+import { BIBLE_BLOCK_TITLES, FINANCE_SHORTCUTS } from "@/lib/catalog";
 import type { QueuePriority } from "@/types/jarvis";
 import { cn } from "@/lib/utils";
 import { fmt, Metric, Panel } from "./primitives";
@@ -13,7 +13,7 @@ const SatelliteGlobe = lazy(() => import("./SatelliteGlobe"));
 function Bible() {
   const g = useJarvis((s) => s.governance);
   const [q, setQ] = useState("");
-  const blocks = g.bibleBlocks.filter((b) => !q || b.id.includes(q) || (b.title ?? "").toLowerCase().includes(q.toLowerCase()) || (b.summary ?? "").toLowerCase().includes(q.toLowerCase()));
+  const blocks = g.bibleBlocks.map((b) => ({ ...b, title: b.title ?? BIBLE_BLOCK_TITLES[b.id] ?? null })).filter((b) => !q || b.id.includes(q) || (b.title ?? "").toLowerCase().includes(q.toLowerCase()) || (b.summary ?? "").toLowerCase().includes(q.toLowerCase()));
   const sem = g.semaphore;
   return (
     <div className="grid gap-3">
@@ -93,8 +93,8 @@ function Bible() {
           {blocks.map((b) => (
             <div key={b.id} className="min-w-0 rounded border border-hairline p-2" title={b.summary}>
               <div className="telemetry text-[11px] text-gold">BLOCO {b.id}</div>
-              <div className="truncate text-[12px] text-titanium">{b.title ?? "aguardando ponte"}</div>
-              <div className="telemetry text-[10px] text-label">{b.status ?? "--"}</div>
+              <div className="line-clamp-2 min-h-8 text-[12px] leading-4 text-titanium" title={b.title ?? undefined}>{b.title ?? "aguardando ponte"}</div>
+              <div className="telemetry mt-1 text-[10px] text-label">{b.status ?? "-- · aguardando ponte"}</div>
             </div>
           ))}
         </div>

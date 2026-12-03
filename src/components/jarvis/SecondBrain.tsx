@@ -3,6 +3,7 @@ import { memo, useMemo, useState } from "react";
 import { Background, BackgroundVariant, Controls, Handle, Position, ReactFlow, type Edge, type Node, type NodeProps } from "@xyflow/react";
 import { ArrowRight, Database } from "lucide-react";
 import { useJarvis } from "@/store/jarvisStore";
+import { ECOSYSTEM_NAMES } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 import { requestLocalApproval } from "./NauziraBar";
 import { Awaiting, fmt, Metric, OfflineSeal, Panel, Pill } from "./primitives";
@@ -41,7 +42,8 @@ export default function SecondBrain() {
   const showBots = zoom >= 0.75;
 
   const { nodes, edges } = useMemo(() => {
-    const eco = brain.ecosystems.length > 0 ? brain.ecosystems.slice(0, 7) : Array.from({ length: 7 }, (_, i) => ({ id: `eco-${i + 1}`, name: `ECOSSISTEMA 0${i + 1}`, botIds: [] as string[] }));
+    const eco = brain.ecosystems.length > 0 ? brain.ecosystems.slice(0, 7) : ECOSYSTEM_NAMES.map((name, i) => ({ id: `eco-${i + 1}`, name, botIds: [] as string[] }));
+    const fromBridge = brain.ecosystems.length > 0;
     const n: Node[] = [
       { id: "vault", type: "brain", position: { x: -110, y: -30 }, data: { label: "VAULT CENTRAL", kind: "vault", sub: "pgvector 2048d · Obsidian · state.db · kanban.db · Bot Limbic Memoria" } },
     ];
@@ -51,7 +53,7 @@ export default function SecondBrain() {
       const ang = (i / eco.length) * Math.PI * 2 - Math.PI / 2;
       const ex = Math.cos(ang) * R;
       const ey = Math.sin(ang) * R;
-      n.push({ id: ec.id, type: "brain", position: { x: ex - 70, y: ey - 18 }, data: { label: ec.name, kind: "eco", sub: `${ec.botIds.length} bots` } });
+      n.push({ id: ec.id, type: "brain", position: { x: ex - 70, y: ey - 18 }, data: { label: ec.name, kind: "eco", sub: fromBridge ? `${ec.botIds.length} bots` : "aguardando ponte" } });
       e.push({ id: `v-${ec.id}`, source: "vault", target: ec.id, style: { stroke: "var(--amber)", strokeOpacity: 0.4 } });
       ec.botIds.forEach((bid, j) => {
         const a = agents.find((x) => x.id === bid);

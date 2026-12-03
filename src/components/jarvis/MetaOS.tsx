@@ -3,7 +3,7 @@ import { useJarvis } from "@/store/jarvisStore";
 import { autoConnectIfGranted, loadPersistedConfig } from "@/lib/jarvisBridge";
 import { TelemetryBar } from "./TelemetryBar";
 import { ConnectionModal } from "./ConnectionModal";
-import { ApprovalsSheet, NauziraBar } from "./NauziraBar";
+import { ApprovalsSheet } from "./NauziraBar";
 import { FluidStage } from "./FluidStage";
 import { Dashboard } from "./Dashboard";
 import { AutomotiveMode } from "./AutomotiveMode";
@@ -41,7 +41,6 @@ export function MetaOS() {
       <ConnectionModal />
       <ApprovalsSheet />
       <BotRoom />
-      <NauziraBar />
       <FloatingBubble />
     </div>
   );

@@ -49,3 +49,6 @@ Inclua também a URL de preview HTTPS se for usar o painel fora do Predator. Rei
 ## 7. Segurança
 - Tokens (`API_SERVER_KEY`, `AUDIO_API_KEY`) são digitados no modal **Conectar ao Predator** e ficam só na memória da aba. Nunca em `VITE_*`.
 - Abrir o painel dentro de iframe bloqueia acesso à rede local (LNA): use aba própria.
+
+## Abertura em vídeo (opcional)
+Para trocar a abertura vetorial por um vídeo próprio, copie o arquivo para `public/intro-powerbyca.mp4` **antes** do `npm run build`. O build detecta o arquivo; sem ele, a abertura vetorial 60fps roda normalmente. O vídeo termina com fade de imagem e volume nos últimos 600 ms.

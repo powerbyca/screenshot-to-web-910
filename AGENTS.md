@@ -44,3 +44,10 @@ Jarvis Meta-OS (Holding Power by CA). These rules are binding for every agent an
 - **Nauzira lock.** Any A2UI/space action without explicit `sideEffect: false` becomes an approval (`APROVAR | VETAR`), never silent execution.
 - **Maps.** `maplibre-gl` v6 named imports only (no default import), worker via `?worker&url` + `setWorkerUrl`, globe projection set in `map.on('style.load')`. Satellite = Esri World Imagery at index 0 + OpenFreeMap dark overlay without opaque fills. Nominatim only on explicit search/click, throttled ≥1.1 s.
 - **Milestones.** Build order M1→M6; update `JARVIS_BUILD_LEDGER.md` after each milestone with a clean build.
+- **HUD core.** The mechanical HUD is drawn only by `src/components/jarvis/hudCore.ts` (Canvas, colours read from CSS tokens); Orb, BootSplash and MiniJarvisPreview reuse it. Why: one look, one 60fps code path.
+- **Brand text.** `POWER BY CA` is rendered only in `BootSplash`/`MiniJarvisPreview`; the Orb centre never holds text. Why: legibility on PC, S23 Ultra and BYD.
+- **Intro video slot.** `public/intro-powerbyca.mp4` is detected at build time via the `__INTRO_MP4__` define in `vite.config.ts`, never by a runtime probe. Why: a missing file must not produce a console 404.
+- **Boot audio.** `src/lib/bootAudio.ts` synthesises with Web Audio only, starts only after user activation and always ends with a gain release. Why: autoplay policy and no click/cut.
+- **Esri imagery.** Raster source `maxzoom` stays 17 with map `maxZoom` 20 (overzoom). Why: higher source zoom returns grey "Map data not yet available" tiles.
+- **CEP search.** 8-digit CEP goes to BrasilAPI v2 first, ViaCEP if it is down; Nominatim only geocodes that official address when no coordinates came back, never the CEP digits as free text. Why: free-text CEP lands in the wrong city.
+

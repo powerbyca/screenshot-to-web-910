@@ -79,10 +79,16 @@ export function EbooksSpace() {
               <div className="truncate text-[13px] font-semibold">{d.title}</div>
               {d.sha256 && <div className="telemetry truncate text-[10px] text-label">sha256 {d.sha256}</div>}
               <div className="mt-2 flex gap-2">
-                <a href={d.url} download className="inline-flex items-center gap-1 rounded border border-amber/50 px-2 py-1 text-[11px] text-gold">
-                  <Download className="size-3.5" /> BAIXAR
-                </a>
-                <button type="button" onClick={() => void share(d.title, d.url)} className="inline-flex items-center gap-1 rounded border border-hairline px-2 py-1 text-[11px] text-label">
+                {d.url ? (
+                  <a href={d.url} download className="inline-flex items-center gap-1 rounded border border-amber/50 px-2 py-1 text-[11px] text-gold">
+                    <Download className="size-3.5" /> BAIXAR
+                  </a>
+                ) : (
+                  <button type="button" disabled title="Arquivo ainda não entregue pela ponte" className="inline-flex items-center gap-1 rounded border border-hairline px-2 py-1 text-[11px] text-label opacity-40">
+                    <Download className="size-3.5" /> BAIXAR
+                  </button>
+                )}
+                <button type="button" disabled={!d.url} onClick={() => void share(d.title, d.url)} className="inline-flex items-center gap-1 rounded border border-hairline px-2 py-1 text-[11px] text-label disabled:opacity-40">
                   <Share2 className="size-3.5" /> COMPARTILHAR
                 </button>
               </div>

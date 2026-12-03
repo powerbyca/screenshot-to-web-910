@@ -164,7 +164,7 @@ export default function MesaDiretora() {
         >
           <Background variant={BackgroundVariant.Lines} gap={48} color="oklch(0.966 0.007 260.7 / 0.03)" />
           <Controls showInteractive={false} />
-          <MiniMap pannable zoomable nodeColor={(n) => ((n.data as AgentNodeData | undefined)?.agent?.status === "running" ? "#10B981" : "#2a2e3a")} maskColor="oklch(0.141 0.009 273.2 / 0.7)" />
+          <MiniMap pannable zoomable bgColor="var(--card)" nodeColor={(n) => ((n.data as AgentNodeData | undefined)?.agent?.status === "running" ? "#10B981" : "#2a2e3a")} maskColor="oklch(0.141 0.009 273.2 / 0.7)" />
         </ReactFlow>
         <div className="pointer-events-none absolute top-3 left-3 flex flex-wrap items-center gap-2">
           {status === "offline" && <OfflineSeal compact />}

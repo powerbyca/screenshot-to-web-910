@@ -18,6 +18,8 @@ export interface GeoResult {
   city?: string;
   postcode?: string;
   country?: string;
+  /** origem do resultado: Correios (BrasilAPI) ou OpenStreetMap */
+  source?: "correios" | "osm";
 }
 
 async function throttle(): Promise<void> {
@@ -76,4 +78,86 @@ export async function reverseGeocode(lat: number, lon: number): Promise<GeoResul
   );
   if (typeof raw !== "object" || raw === null || "error" in raw) return null;
   return mapResult(raw as Record<string, unknown>);
+}
+
+/* ---------------- CEP brasileiro (BrasilAPI → Correios, $0,00) ---------------- */
+
+/** Retorna os 8 dígitos quando a busca é um CEP (ex.: `76385-385`); senão `null`. */
+export function parseCep(query: string): string | null {
+  const m = /^\s*(\d{5})[-.\s]?(\d{3})\s*$/.exec(query);
+  return m ? `${m[1]}${m[2]}` : null;
+}
+
+const fmtCep = (cep: string) => `${cep.slice(0, 5)}-${cep.slice(5)}`;
+
+async function fetchJson(url: string): Promise<Record<string, unknown> | null> {
+  try {
+    const res = await fetch(url, { headers: { Accept: "application/json" } });
+    if (!res.ok) return null;
+    const d: unknown = await res.json();
+    return typeof d === "object" && d !== null ? (d as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * CEP: consulta primeiro a BrasilAPI v2 (logradouro/bairro/coordenadas atualizados dos Correios).
+ * Se a BrasilAPI estiver fora do ar, o endereço vem do ViaCEP (também Correios, $0,00).
+ * Nominatim entra só para dar coordenadas quando a BrasilAPI não as devolve — sempre pelo
+ * endereço oficial do CEP, nunca por texto livre do número (evita cair em outra cidade).
+ */
+export async function searchCep(cep: string): Promise<GeoResult[]> {
+  const label = fmtCep(cep);
+  const str = (d: Record<string, unknown>, k: string) => (typeof d[k] === "string" ? (d[k] as string) : "");
+  let street = "";
+  let suburb = "";
+  let city = "";
+  let state = "";
+
+  const br = await fetchJson(`https://brasilapi.com.br/api/cep/v2/${cep}`);
+  if (br) {
+    street = str(br, "street");
+    suburb = str(br, "neighborhood");
+    city = str(br, "city");
+    state = str(br, "state");
+  } else {
+    const via = await fetchJson(`https://viacep.com.br/ws/${cep}/json/`);
+    if (via && !("erro" in via)) {
+      street = str(via, "logradouro");
+      suburb = str(via, "bairro");
+      city = str(via, "localidade");
+      state = str(via, "uf");
+    }
+  }
+  if (!city) return [];
+
+  const official = [street, suburb, [city, state].filter(Boolean).join(" - "), `CEP ${label}`].filter(Boolean).join(", ");
+  const base: Pick<GeoResult, "displayName" | "postcode" | "road" | "suburb" | "city"> = { displayName: official, postcode: label, city };
+  if (street) base.road = street;
+  if (suburb) base.suburb = suburb;
+
+  const loc = br?.["location"];
+  const coords = typeof loc === "object" && loc !== null ? (loc as Record<string, unknown>)["coordinates"] : null;
+  if (typeof coords === "object" && coords !== null) {
+    const c = coords as Record<string, unknown>;
+    const lat = Number(c["latitude"]);
+    const lon = Number(c["longitude"]);
+    if (c["latitude"] != null && c["longitude"] != null && Number.isFinite(lat) && Number.isFinite(lon)) {
+      return [{ ...base, lat, lon, source: "correios" }];
+    }
+  }
+
+  // sem coordenadas: geocodifica o endereço oficial, do mais preciso ao mais amplo
+  const attempts = [
+    street && suburb ? [street, suburb, city, state, "Brasil"] : null,
+    street ? [street, city, state, "Brasil"] : null,
+    [city, state, "Brasil"],
+  ].filter((a): a is string[] => a !== null);
+  for (const parts of attempts) {
+    const found = await searchAddress(parts.filter(Boolean).join(", "));
+    const hit = found[0];
+    if (hit) return [{ ...base, lat: hit.lat, lon: hit.lon, source: "osm" }];
+  }
+  return [];
 }

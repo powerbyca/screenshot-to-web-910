@@ -1,8 +1,9 @@
-import { Car, LayoutDashboard, PlugZap, ShieldAlert, Sparkles } from "lucide-react";
+import { Car, LayoutDashboard, Play, PlugZap, ShieldAlert, Sparkles } from "lucide-react";
 import { useJarvis } from "@/store/jarvisStore";
 import { FLOW_DAILY_LIMIT, MONITORED_PORTS } from "@/types/jarvis";
 import { cn } from "@/lib/utils";
 import { fmt, OfflineSeal, Pill } from "./primitives";
+import { NauziraBar } from "./NauziraBar";
 
 function Cell({ label, value, tone }: { label: string; value: string; tone?: "ok" | "error" | "amber" | undefined }) {
   return (
@@ -28,6 +29,7 @@ export function TelemetryBar() {
   const t = useJarvis((s) => s.telemetry);
   const mode = useJarvis((s) => s.ui.mode);
   const approvals = useJarvis((s) => s.governance.approvals.length);
+  const duplicates = useJarvis((s) => s.fleet.duplicates.length);
   const setUI = useJarvis((s) => s.setUI);
   const live = conn.status === "connected" || conn.status === "degraded";
 
@@ -41,7 +43,7 @@ export function TelemetryBar() {
         <div className="flex min-w-0 items-center gap-3">
           <div className="min-w-0">
             <div className="truncate text-[12px] font-semibold tracking-[0.18em] text-titanium">
-              POWER BY CA <span className="text-amber">//</span> JARVIS META-OS
+              JARVIS <span className="text-amber">//</span> META-OS
             </div>
             <div className="mt-1 flex items-center gap-2">
               {live ? (
@@ -68,6 +70,16 @@ export function TelemetryBar() {
 
         {/* Direita */}
         <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setUI({ bootDone: false })}
+            title="Reproduzir Abertura (com som)"
+            aria-label="Reproduzir Abertura"
+            className="inline-flex items-center gap-1 rounded border border-hairline px-2 py-1.5 text-[11px] text-label transition-colors hover:border-amber/50 hover:text-gold"
+          >
+            <Play className="size-3.5" />
+            <span className="hidden xl:inline">Reproduzir Abertura</span>
+          </button>
           <div className="flex rounded border border-hairline p-0.5" role="tablist" aria-label="Modo de visão">
             <button
               type="button"
@@ -146,9 +158,12 @@ export function TelemetryBar() {
           <Cell label="Diretor" value={fmt(t.directorApprovedPct, 0, "%")} />
           <Cell label="Auditor" value={fmt(t.auditorConvergentPct, 0, "%")} />
           <Cell label="Flow" value={`${fmt(t.flowDailyUsed)}/${FLOW_DAILY_LIMIT}d`} />
+          <Cell label="Tokens" value={t.tokensConsumed === null ? "--" : t.tokensConsumed.toLocaleString("pt-BR")} />
+          <Cell label="Duplicidades" value={live ? fmt(duplicates) : "--"} tone={live && duplicates > 0 ? "error" : undefined} />
           <Cell label="Watchdog" value={t.watchdog === null ? "--" : t.watchdog === "ok" ? "OK" : "ALERTA"} tone={t.watchdog === "ok" ? "ok" : t.watchdog === "alert" ? "error" : undefined} />
         </div>
       </div>
+      <NauziraBar />
     </header>
   );
 }

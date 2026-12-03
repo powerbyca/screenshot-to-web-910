@@ -82,10 +82,11 @@ export function loadPersistedConfig(): void {
   try {
     const t = sessionStorage.getItem(TOKENS_KEY);
     if (t) {
-      const parsed = JSON.parse(t) as { bearer?: string; audio?: string };
+      const parsed = JSON.parse(t) as { bearer?: string; audio?: string; maps?: string };
       setConnection({
         bearerToken: parsed.bearer ?? null,
         audioApiKey: parsed.audio ?? null,
+        googleMapsKey: parsed.maps ?? null,
         persistTokensInSession: true,
       });
     }
@@ -102,7 +103,11 @@ export function saveConfig(): void {
   if (connection.persistTokensInSession) {
     sessionStorage.setItem(
       TOKENS_KEY,
-      JSON.stringify({ bearer: connection.bearerToken ?? undefined, audio: connection.audioApiKey ?? undefined }),
+      JSON.stringify({
+        bearer: connection.bearerToken ?? undefined,
+        audio: connection.audioApiKey ?? undefined,
+        maps: connection.googleMapsKey ?? undefined,
+      }),
     );
   } else {
     sessionStorage.removeItem(TOKENS_KEY);

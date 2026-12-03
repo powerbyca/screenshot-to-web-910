@@ -7,13 +7,13 @@ import { cn } from "@/lib/utils";
 import { requestLocalApproval } from "../NauziraBar";
 import { fmt, Metric, Panel, Pill } from "../primitives";
 import { ActivityFeed } from "./StudioSpace";
-import { LiveViewer } from "./LiveViewer";
+import { LiveViewer, useLiveCursors } from "./LiveViewer";
 
 const SPACE = "video-flow";
 
 function Timeline() {
   const timeline = useJarvis((s) => s.spaces[SPACE]?.timeline) ?? [];
-  const cursors = useJarvis((s) => s.spaces[SPACE]?.cursors) ?? [];
+  const cursors = useLiveCursors(SPACE);
   const tracks = timeline.length > 0 ? timeline : VIDEO_BOTS.map((b) => ({ id: b, label: b, botName: b, clips: [] }));
   const maxEnd = Math.max(10, ...tracks.flatMap((t) => t.clips.map((c) => c.end)));
   return (
