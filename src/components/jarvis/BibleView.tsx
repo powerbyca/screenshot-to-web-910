@@ -81,7 +81,7 @@ function Bible() {
         </div>
       </Panel>
       <Panel
-        title="Bíblia Matriz V2.3 · Blocos 00–35"
+        title="Governança · Blocos 00–35"
         right={
           <label className="flex items-center gap-1 rounded border border-hairline px-2">
             <Search className="size-3.5 text-label" />

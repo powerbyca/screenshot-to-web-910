@@ -18,8 +18,8 @@
  */
 
 @theme inline {
-  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", monospace;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -71,6 +71,7 @@
   --color-emerald: var(--emerald);
   --color-carmine: var(--carmine);
   --color-hairline: var(--hairline);
+  --color-coral: var(--coral);
 }
 
 :root {
@@ -85,6 +86,8 @@
   --emerald: oklch(0.696 0.149 162.5);
   --carmine: oklch(0.637 0.208 25.3);
   --hairline: oklch(0.755 0.141 72 / 0.16);
+  /* coral suave derivado do carmim: só para o controle Pausar */
+  --coral: color-mix(in oklab, var(--carmine) 52%, var(--titanium));
   --grid-line: oklch(0.966 0.007 260.7 / 0.03);
   --glow-amber: 0 0 40px -8px oklch(0.755 0.141 72 / 0.55);
   --gradient-atmosphere: radial-gradient(120% 90% at 50% 36%, oklch(0.2 0.032 62) 0%, var(--obsidian) 58%, oklch(0.105 0.008 273) 100%);
@@ -166,6 +169,45 @@
 @utility telemetry {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+}
+
+/* Controles sóbrios (Voz / Pausar): vidro escuro, contorno fino, nunca largura total */
+@utility ctl {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  padding-inline: 0.75rem;
+  border: 1px solid var(--hairline);
+  background-color: color-mix(in oklab, var(--obsidian) 55%, transparent);
+  backdrop-filter: blur(10px);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  transition: background-color 160ms, border-color 160ms, color 160ms;
+  &:disabled {
+    opacity: 0.45;
+  }
+}
+@utility ctl-voice {
+  border-color: color-mix(in oklab, var(--amber) 40%, transparent);
+  color: var(--gold);
+  &:hover {
+    background-color: color-mix(in oklab, var(--amber) 12%, transparent);
+  }
+}
+@utility ctl-voice-on {
+  border-color: var(--amber);
+  background-color: color-mix(in oklab, var(--amber) 22%, transparent);
+}
+@utility ctl-pause {
+  border-color: color-mix(in oklab, var(--carmine) 40%, transparent);
+  color: var(--coral);
+  &:hover:not(:disabled) {
+    background-color: color-mix(in oklab, var(--carmine) 12%, transparent);
+  }
 }
 
 @utility glow-amber {

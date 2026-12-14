@@ -2,7 +2,7 @@ import { useCallback, useLayoutEffect, useMemo, useRef, useState, type CSSProper
 import { Archive, Focus, Layers, LayoutGrid, Sparkles, X, type LucideIcon } from "lucide-react";
 import { useJarvis, deriveOrbState } from "@/store/jarvisStore";
 import { startRun } from "@/lib/jarvisBridge";
-import { DOCK_GROUPS, findSpace } from "@/lib/catalog";
+import { DOCK_GROUPS, STRUCTURAL_SPACES, findSpace } from "@/lib/catalog";
 import { closeBlade, focusBlade, openModule, resolveStage, stowBlade } from "@/lib/stage";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -226,7 +226,7 @@ function StageLauncher() {
       aria-label="Lançador de módulos"
       className="blade absolute top-14 left-2 z-20 flex flex-col gap-1 rounded-full p-1 opacity-70 transition-opacity focus-within:opacity-100 hover:opacity-100 lg:top-1/2 lg:-translate-y-1/2"
     >
-      {(DOCK_GROUPS[0]?.spaces ?? []).map((sp) => {
+      {STRUCTURAL_SPACES.map((sp) => {
         const Icon = SPACE_ICONS[sp.icon] ?? Sparkles;
         return (
           <button key={sp.id} type="button" onClick={() => launch(sp.id)} aria-label={`Abrir ${sp.label}`} title={sp.label} className={cn(btn, "hidden lg:flex")}>
@@ -283,7 +283,7 @@ export function FluidStage() {
   const hasCascade = view.cascade.length > 0;
 
   return (
-    <div className="relative flex min-h-[calc(100dvh-104px)] flex-col">
+    <div className="relative flex flex-1 flex-col">
       <div className="pointer-events-none absolute top-4 left-1/2 z-10 -translate-x-1/2">
         {status === "offline" && <OfflineSeal />}
       </div>

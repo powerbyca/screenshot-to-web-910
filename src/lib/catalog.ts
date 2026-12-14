@@ -3,7 +3,10 @@
  * NÃO contém leituras: nenhum número aqui representa estado real.
  */
 
+import type { SnapshotBlockId } from "@/types/jarvis";
+
 export type SpaceKind =
+  | "snapshot"
   | "studio-hub"
   | "mesa"
   | "brain"
@@ -25,6 +28,8 @@ export interface DockSpace {
   panels?: { title: string; fields: { key: string; label: string }[] }[];
   actions?: string[];
   links?: { label: string; url: string }[];
+  /** bloco real do cockpit_live_snapshot.json (kind = "snapshot") */
+  block?: SnapshotBlockId;
 }
 
 export interface DockGroup {
@@ -35,13 +40,24 @@ export interface DockGroup {
 
 export const DOCK_GROUPS: DockGroup[] = [
   {
+    id: "g0",
+    label: "Cockpit · Dados Reais",
+    spaces: [
+      { id: "snap-mesa", label: "Mesa 1-Clique", kind: "snapshot", icon: "PackageCheck", block: "mesa" },
+      { id: "snap-registry", label: "Inventário & Ensino 1-por-1", kind: "snapshot", icon: "Boxes", block: "registry" },
+      { id: "snap-kanban", label: "Fila Kanban & REQ_INSUMO", kind: "snapshot", icon: "ListTodo", block: "kanban" },
+      { id: "snap-audit", label: "Auditoria Grill V2 & Hardware", kind: "snapshot", icon: "ShieldCheck", block: "audit" },
+      { id: "snap-finance", label: "Financeiro Real & Radar de Cotas", kind: "snapshot", icon: "Wallet", block: "finance" },
+    ],
+  },
+  {
     id: "g1",
     label: "Visões Estruturais",
     spaces: [
       { id: "studio-hub", label: "Estúdio & Espaços Multi-Cursor", kind: "studio-hub", icon: "MonitorPlay" },
       { id: "mesa", label: "Mesa Diretora & Fluxo Neural", kind: "mesa", icon: "Network" },
       { id: "brain", label: "Segundo Cérebro Autoevolutivo", kind: "brain", icon: "BrainCircuit" },
-      { id: "bible", label: "Bíblia Matriz V2.3 + Globo + Financeiro", kind: "bible", icon: "Globe2" },
+      { id: "bible", label: "Governança · Globo · Financeiro", kind: "bible", icon: "Globe2" },
     ],
   },
   {
@@ -163,6 +179,33 @@ export const DOCK_GROUPS: DockGroup[] = [
     ],
   },
 ];
+
+/** Grupos sempre visíveis no menu; os demais só sobem quando a ponte envia sinal real. */
+export const CORE_GROUP_IDS: readonly string[] = ["g0", "g1"];
+export const STRUCTURAL_SPACES: DockSpace[] = DOCK_GROUPS.find((g) => g.id === "g1")?.spaces ?? [];
+
+/** Nomes estruturais das portas vigiadas (estado vem só do snapshot ou da ponte). */
+export const PORT_NAMES: Record<number, string> = {
+  9377: "CamoFox",
+  8642: "Hermes",
+  20128: "OmniRoute",
+  3100: "HUD",
+  8643: "Áudio",
+  5432: "Postgres",
+  5678: "n8n",
+  6379: "Redis",
+  3000: "Livre",
+};
+
+export const DELIVERIES_PATH = "E:\\ENTREGAS_APROVADAS_COMANDANTE";
+
+/** Radar de cotas: fatos de contrato informados pelo Comandante (não são leituras). */
+export const QUOTA_RENEWAL_DAY = 13;
+export const QUOTA_ALERT_DAYS: readonly [number, number] = [10, 12];
+export const QUOTA_PLANS = [
+  { group: "Revolut Metal", renewsOnDay: true, items: ["Lovable · 100 cr.", "Picsart Pro", "NordVPN Plus"] },
+  { group: "Google AI Pro / Colab PRO", renewsOnDay: false, items: ["200 un./mês"] },
+] as const;
 
 export const ALL_SPACES: DockSpace[] = DOCK_GROUPS.flatMap((g) => g.spaces);
 

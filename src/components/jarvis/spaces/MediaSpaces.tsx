@@ -17,7 +17,7 @@ export function ColabSpace() {
           <button
             type="button"
             onClick={() => requestLocalApproval("Colab PRO · desligar runtime imediatamente", { space: "colab", action: "shutdown_runtime" })}
-            className="inline-flex items-center gap-1 rounded bg-carmine px-2 py-1 text-[11px] font-bold text-titanium"
+            className="ctl ctl-pause h-7 rounded px-2 text-[11px]"
           >
             <Power className="size-3.5" /> Desligar runtime
           </button>

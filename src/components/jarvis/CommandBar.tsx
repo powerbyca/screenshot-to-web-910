@@ -1,10 +1,11 @@
 import { useRef, useState } from "react";
-import { AlertTriangle, Camera, Mic, MicOff, Send, Square, X } from "lucide-react";
+import { AlertTriangle, Camera, Send, X } from "lucide-react";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useJarvis } from "@/store/jarvisStore";
 import { startRun, stopRun } from "@/lib/jarvisBridge";
 import { REFERENCE_MODEL_CATALOG } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
+import { PauseButton, VoiceButton } from "./cockpit/Controls";
 
 export function PhantomBanner() {
   const phantom = useJarvis((s) => s.models.isPhantomModel);
@@ -52,7 +53,18 @@ export function ModelSelector({ className }: { className?: string }) {
   );
 }
 
-export function CommandBar({ mic }: { mic: { listening: boolean; start: () => void; stop: () => void } }) {
+/**
+ * Barra de comando sóbria. `compact` = uma linha só (S23/BYD); `tall` = controles de 40 px (BYD/TV).
+ */
+export function CommandBar({
+  mic,
+  compact,
+  tall,
+}: {
+  mic: { listening: boolean; start: () => void; stop: () => void };
+  compact?: boolean;
+  tall?: boolean;
+}) {
   const [text, setText] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
   const run = useJarvis((s) => s.run);
@@ -60,6 +72,8 @@ export function CommandBar({ mic }: { mic: { listening: boolean; start: () => vo
   const permissionMode = useJarvis((s) => s.ui.permissionMode);
   const setUI = useJarvis((s) => s.setUI);
   const runActive = run.status === "streaming" || run.status === "stopping";
+  const h = tall ? "h-10" : "h-9";
+  const iconBtn = cn("flex shrink-0 items-center justify-center rounded-lg border transition-colors", tall ? "size-10" : "size-9");
 
   const send = () => {
     const t = text.trim();
@@ -88,7 +102,7 @@ export function CommandBar({ mic }: { mic: { listening: boolean; start: () => vo
           </button>
         </div>
       )}
-      <div className="flex flex-wrap items-end gap-2 sm:flex-nowrap">
+      <div className={cn("flex items-end gap-2", !compact && "flex-wrap sm:flex-nowrap")}>
         <textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
@@ -101,58 +115,53 @@ export function CommandBar({ mic }: { mic: { listening: boolean; start: () => vo
           rows={1}
           placeholder="Ordem para o Jarvis…"
           aria-label="Barra de comando universal"
-          className="max-h-40 min-h-10 min-w-0 flex-1 basis-full resize-y sm:basis-auto bg-transparent px-2 py-2 text-[14px] text-titanium outline-hidden placeholder:text-label"
+          className={cn(
+            "max-h-40 min-w-0 flex-1 bg-transparent px-2 py-2 text-[14px] text-titanium outline-hidden placeholder:text-label",
+            tall ? "min-h-10" : "min-h-9",
+            compact ? "resize-none" : "basis-full resize-y sm:basis-auto",
+          )}
         />
-        <button
-          type="button"
-          onClick={mic.listening ? mic.stop : mic.start}
-          aria-label={mic.listening ? "Parar gravação" : "Falar (voz :8643)"}
-          className={cn("flex size-10 shrink-0 items-center justify-center rounded-lg border", mic.listening ? "border-amber bg-amber text-obsidian" : "border-hairline text-label hover:text-gold")}
-        >
-          {mic.listening ? <MicOff className="size-4" /> : <Mic className="size-4" />}
-        </button>
-        <button
-          type="button"
-          onClick={() => fileRef.current?.click()}
-          aria-label="CAM ON — anexar frame"
-          className={cn("flex size-10 shrink-0 items-center justify-center rounded-lg border", pendingImage ? "border-amber text-gold" : "border-hairline text-label hover:text-gold")}
-        >
-          <Camera className="size-4" />
-        </button>
+        <VoiceButton listening={mic.listening} onToggle={mic.listening ? mic.stop : mic.start} {...(tall ? { tall } : {})} />
+        {!compact && (
+          <button
+            type="button"
+            onClick={() => fileRef.current?.click()}
+            aria-label="CAM ON — anexar frame"
+            className={cn(iconBtn, pendingImage ? "border-amber/60 text-gold" : "border-hairline text-label hover:text-gold")}
+          >
+            <Camera className="size-4" strokeWidth={1.75} />
+          </button>
+        )}
         <input ref={fileRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => onImage(e.target.files?.[0])} />
         <button
           type="button"
           onClick={send}
           aria-label="Enviar"
-          className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-amber text-obsidian disabled:opacity-40"
+          className={cn(iconBtn, "border-amber/40 text-gold hover:bg-amber/12 disabled:opacity-40")}
           disabled={!text.trim()}
         >
-          <Send className="size-4" />
+          <Send className="size-4" strokeWidth={1.75} />
         </button>
-        <button
-          type="button"
-          onClick={() => void stopRun()}
-          disabled={!runActive}
-          aria-label="STOP"
-          className="ml-auto flex h-10 shrink-0 items-center justify-center gap-1 rounded-lg bg-carmine px-3 sm:ml-0 text-[12px] font-bold tracking-wider text-titanium disabled:opacity-35"
-        >
-          <Square className="size-3.5 fill-current" /> STOP
-        </button>
+        <span className={cn("flex shrink-0", h, !compact && "ml-auto sm:ml-0")}>
+          <PauseButton onPause={() => void stopRun()} disabled={!runActive} {...(tall ? { tall } : {})} />
+        </span>
       </div>
-      <div className="mt-2 grid grid-cols-[minmax(0,1fr)] items-center gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
-        <ModelSelector className="w-full sm:max-w-sm" />
-        <button
-          type="button"
-          onClick={() => setUI({ permissionMode: permissionMode === "background" ? "direct" : "background" })}
-          className={cn(
-            "telemetry max-w-full justify-self-start truncate rounded border px-2 py-1 text-[10px] tracking-wider sm:justify-self-end",
-            permissionMode === "direct" ? "border-amber text-gold" : "border-hairline text-label",
-          )}
-          title="Alternar modo de permissão"
-        >
-          {permissionMode === "direct" ? "ORDEM DIRETA DO COMANDANTE" : "AUTONOMIA EM SEGUNDO PLANO · PERÍMETRO BLINDADO"}
-        </button>
-      </div>
+      {!compact && (
+        <div className="mt-2 grid grid-cols-[minmax(0,1fr)] items-center gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
+          <ModelSelector className="w-full sm:max-w-sm" />
+          <button
+            type="button"
+            onClick={() => setUI({ permissionMode: permissionMode === "background" ? "direct" : "background" })}
+            className={cn(
+              "telemetry max-w-full justify-self-start truncate rounded border px-2 py-1 text-[10px] tracking-wider sm:justify-self-end",
+              permissionMode === "direct" ? "border-amber text-gold" : "border-hairline text-label",
+            )}
+            title="Alternar modo de permissão"
+          >
+            {permissionMode === "direct" ? "ORDEM DIRETA DO COMANDANTE" : "AUTONOMIA EM SEGUNDO PLANO · PERÍMETRO BLINDADO"}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

@@ -105,9 +105,9 @@ export function LiveViewer({ spaceId, className }: { spaceId: string; className?
             type="button"
             onClick={() => void stopRun()}
             disabled={!runActive}
-            className="inline-flex items-center gap-1 rounded bg-carmine px-2 py-1 text-[11px] font-bold text-titanium disabled:opacity-35"
+            className="ctl ctl-pause h-7 rounded px-2 text-[11px]"
           >
-            <Square className="size-3 fill-current" /> STOP
+            <Square className="size-3" strokeWidth={1.5} /> Pausar
           </button>
         </div>
       </div>

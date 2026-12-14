@@ -2,6 +2,7 @@ import { create } from "zustand";
 import type {
   Agent,
   Approval,
+  CockpitSnapshot,
   BotCursor,
   ActivityEntry,
   ConnectionState,
@@ -129,7 +130,9 @@ const emptyRun = (): RunState => ({
 });
 
 const emptyUI = (): UIState => ({
-  mode: "stage",
+  mode: "cockpit",
+  profile: "predator",
+  bydOrientation: "auto",
   stage: emptyStage(),
   activeSpace: "studio-hub",
   bootDone: false,
@@ -167,6 +170,8 @@ export interface JarvisActions {
   appendToMessage: (id: string, delta: string) => void;
   applyA2UI: (env: A2UIEnvelope) => void;
   clearA2UI: () => void;
+  /** Snapshot real já validado por `parseCockpitSnapshot`. */
+  setSnapshot: (data: CockpitSnapshot | null, fileName?: string | null) => void;
   setUI: (p: Partial<UIState>) => void;
   /** Aplica uma regra pura de `src/lib/stage.ts` ao Palco Fluido. */
   updateStage: (fn: (st: StageState) => StageState) => void;
@@ -184,6 +189,7 @@ export const useJarvis = create<JarvisStore>()((set) => ({
   governance: emptyGovernance(),
   run: emptyRun(),
   a2ui: { surfaces: {}, order: [] },
+  snapshot: { data: null, fileName: null, loadedAt: null },
   ui: emptyUI(),
 
   setConnection: (p) => set((s) => ({ connection: { ...s.connection, ...p } })),
@@ -271,6 +277,7 @@ export const useJarvis = create<JarvisStore>()((set) => ({
       return { a2ui: applyEnvelope(s.a2ui, env, Date.now()), ui: { ...s.ui, stage } };
     }),
   clearA2UI: () => set({ a2ui: { surfaces: {}, order: [] } }),
+  setSnapshot: (data, fileName = null) => set({ snapshot: { data, fileName: data ? fileName : null, loadedAt: data ? Date.now() : null } }),
   setUI: (p) => set((s) => ({ ui: { ...s.ui, ...p } })),
   updateStage: (fn) => set((s) => ({ ui: { ...s.ui, stage: fn(s.ui.stage) } })),
 }));

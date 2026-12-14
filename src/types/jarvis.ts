@@ -54,7 +54,8 @@ export interface ConnectionState {
 
 export type PortState = "open" | "closed" | "free";
 
-export const MONITORED_PORTS = [3100, 8642, 8643, 20128, 5432, 5678, 6379, 3000] as const;
+/** 9 portas vigiadas (ordem de exibição). */
+export const MONITORED_PORTS = [9377, 8642, 20128, 3100, 8643, 5432, 5678, 6379, 3000] as const;
 export type MonitoredPort = (typeof MONITORED_PORTS)[number];
 
 export interface Telemetry {
@@ -316,7 +317,10 @@ export interface RunState {
   lastFinishedAt: number | null;
 }
 
-export type ViewMode = "stage" | "dashboard" | "automotive";
+export type ViewMode = "cockpit" | "stage" | "dashboard";
+/** Perfil proporcional do cockpit. */
+export type DeviceProfile = "predator" | "s23" | "byd" | "tv";
+export type BydOrientation = "auto" | "landscape" | "portrait";
 export type PermissionMode = "background" | "direct";
 
 /** Palco Fluido Espacial: módulos abertos como lâmina, Foco Frontal e bandeja orbital. */
@@ -331,6 +335,8 @@ export interface StageState {
 
 export interface UIState {
   mode: ViewMode;
+  profile: DeviceProfile;
+  bydOrientation: BydOrientation;
   stage: StageState;
   activeSpace: string;
   bootDone: boolean;
@@ -354,5 +360,91 @@ export interface JarvisOSState {
   governance: GovernanceState;
   run: RunState;
   a2ui: { surfaces: Record<string, A2UISurface>; order: string[] };
+  snapshot: SnapshotState;
   ui: UIState;
+}
+
+/* ───────── cockpit_live_snapshot.json (5 blocos reais, mock_data = false) ───────── */
+
+export type SnapshotBlockId = "mesa" | "registry" | "kanban" | "audit" | "finance";
+
+export interface SnapshotPort {
+  port: number;
+  name: string | null;
+  status: string | null;
+}
+export interface SnapshotFolder {
+  name: string;
+  status: string | null;
+}
+export interface SnapshotTask {
+  id: string | null;
+  title: string | null;
+  status: string | null;
+  assignee: string | null;
+  updatedAt: string | null;
+}
+export interface SnapshotComment {
+  taskId: string | null;
+  author: string | null;
+  text: string;
+  at: string | null;
+}
+export interface SnapshotQuota {
+  name: string;
+  remaining: number | null;
+  limit: number | null;
+}
+
+/** Leitura normalizada do snapshot. Campo ausente no arquivo = `null` (nunca inventado). */
+export interface CockpitSnapshot {
+  generatedAt: string | null;
+  /** `true` só quando o arquivo declara `mock_data: false`. */
+  mockDeclaredFalse: boolean;
+  present: Record<SnapshotBlockId, boolean>;
+  telemetry: {
+    ramFreeMb: number | null;
+    ramTotalMb: number | null;
+    cudaMib: number | null;
+    ports: SnapshotPort[];
+    wpaRc: number | null;
+    grillVerdict: string | null;
+  };
+  mesa: { path: string | null; count: number | null; folders: SnapshotFolder[] };
+  registry: {
+    totalItems: number | null;
+    comprovadoMp4: number | null;
+    instaladoAguardandoMp4: number | null;
+    certifiedSkills: number | null;
+    certifiedSkillNames: string[];
+    readOnlyFiles: number | null;
+    readOnlyFileNames: string[];
+  };
+  kanban: {
+    integrityCheck: string | null;
+    tasks: number | null;
+    taskEvents: number | null;
+    taskRuns: number | null;
+    recent: SnapshotTask[];
+    reqInsumo: SnapshotComment[];
+  };
+  audit: {
+    statuses: string[];
+    grillVerdict: string | null;
+    wpaRc: number | null;
+    yamls: number | null;
+    camofox: { activeTabs: number | null; browserRunning: boolean | null; crashReportEnabled: boolean | null };
+  };
+  finance: {
+    valorAReceberBrl: number | null;
+    tempoMedioEscopoHoras: number | null;
+    possibilidadeGanhoBrl: number | null;
+    quotas: SnapshotQuota[];
+  };
+}
+
+export interface SnapshotState {
+  data: CockpitSnapshot | null;
+  fileName: string | null;
+  loadedAt: number | null;
 }

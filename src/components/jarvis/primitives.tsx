@@ -28,7 +28,7 @@ export function Panel({
         <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-hairline px-3 py-2">
           <div className="flex min-w-0 items-center gap-2">
             {icon && <span className="shrink-0 text-amber">{icon}</span>}
-            <h3 className="truncate text-[11px] font-semibold tracking-[0.14em] text-label uppercase">{title}</h3>
+            <h3 className="min-w-0 text-[11px] leading-snug font-semibold tracking-[0.14em] text-label uppercase">{title}</h3>
           </div>
           {right && <div className="shrink-0">{right}</div>}
         </header>

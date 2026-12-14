@@ -6,7 +6,7 @@ import { ConnectionModal } from "./ConnectionModal";
 import { ApprovalsSheet } from "./NauziraBar";
 import { FluidStage } from "./FluidStage";
 import { Dashboard } from "./Dashboard";
-import { AutomotiveMode } from "./AutomotiveMode";
+import { Cockpit } from "./cockpit/Cockpit";
 import { BootSplash, FloatingBubble, MiniJarvisPreview } from "./BootSplash";
 import { BotRoom } from "./BotRoom";
 import { Atmosphere } from "./Atmosphere";
@@ -24,6 +24,8 @@ export function MetaOS() {
     ensureCoreLayers();
     loadPersistedConfig();
     if (sessionStorage.getItem(BOOT_KEY)) setUI({ bootDone: true });
+    // tela de celular abre direto no perfil S23 Ultra
+    if (window.innerWidth < 768) setUI({ profile: "s23" });
     void autoConnectIfGranted();
   }, [setUI]);
 
@@ -35,14 +37,14 @@ export function MetaOS() {
   const finishPreview = useCallback(() => setUI({ bootPreview: false, bubbleVisible: true }), [setUI]);
 
   return (
-    <div className={cn("relative isolate min-h-dvh overflow-x-hidden text-titanium", ui.mode === "dashboard" ? "tech-grid" : "bg-obsidian")}>
+    <div className={cn("relative isolate flex min-h-dvh flex-col overflow-x-clip text-titanium", ui.mode === "dashboard" ? "tech-grid" : "bg-obsidian")}>
       {ui.mode !== "dashboard" && <Atmosphere />}
       {!ui.bootDone && <BootSplash onDone={finishBoot} />}
       {ui.bootPreview && <MiniJarvisPreview onDone={finishPreview} />}
       <TelemetryBar />
       {ui.mode === "stage" && <FluidStage />}
       {ui.mode === "dashboard" && <Dashboard />}
-      {ui.mode === "automotive" && <AutomotiveMode />}
+      {ui.mode === "cockpit" && <Cockpit />}
       <ConnectionModal />
       <ApprovalsSheet />
       <BotRoom />

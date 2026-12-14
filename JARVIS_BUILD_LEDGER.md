@@ -46,3 +46,16 @@ Ordem obrigatória: M1 → M2 → M3 → M4 → M5 → M6. Cada marco só fecha 
 - **Mantido:** `forceColorMode="dark"` no grafo (a versão instalada de `@xyflow/react` não tem `colorMode`); itens da seção 5 já aplicados na lapidação anterior.
 - **Não verificado:** reação ao microfone, halo Esmeralda e pulso Carmim (dependem da ponte no Predator); vídeo `jarvis-core-loop.mp4` (sem arquivo).
 - Zero Mock Data e Zero Supabase/Cloud preservados.
+
+## V2.1 — Cockpit proporcional, BYD giratório e dados reais (14/12/2026)
+
+- **Controles sóbrios:** removidos os botões gigantes VOZ/STOP do BYD e os blocos cheios âmbar/carmim do rodapé; em todas as telas ficam a pílula `Voz` e o botão `Pausar` (36 px; 40 px no BYD/TV).
+- **4 perfis no cabeçalho:** Predator (grade com painéis laterais recolhíveis), S23 Ultra (pilha + barra inferior fixa), BYD DiLink (Auto/Horizontal/Vertical, 3 cards, gaveta de 3 risquinhos no rodapé) e Smart TV (painel de parede com zoom proporcional e cards focáveis).
+- **Snapshot real:** botão `Carregar Snapshot JSON` importa localmente o `cockpit_live_snapshot.json`; `mock_data: true` é recusado; sem arquivo, cada bloco mostra `Aguardando snapshot`.
+- **5 blocos:** Mesa 1-Clique, Inventário & Ensino 1-por-1, Kanban & REQ_INSUMO, Auditoria Grill V2 & Hardware, Financeiro Real & Cotas (renovação dia 13, alerta dias 10–12).
+- **Telemetria do topo:** RAM livre, CUDA, 9 portas (CamoFox :9377 incluído), WPA_RC e Veredito Grill; as demais células só aparecem com a ponte viva.
+- **Menu lateral:** novo grupo "Cockpit · Dados Reais", rótulo "Bíblia Matriz V2.3" removido, espaços sem sinal real recolhidos em "Standby".
+- **Tipografia:** Inter + JetBrains Mono.
+- **Contrato assumido (sem o arquivo real em mãos):** nomes dos 5 blocos e dos campos citados na ordem do Comandante são lidos literalmente; para o resto (lista de subpastas, últimas tasks, comentários, portas, skills) o leitor aceita variações comuns de nome e formato. Conferir com o arquivo real.
+- **Gaveta do BYD:** os atalhos abrem áreas do próprio Jarvis (Mídia → Estúdio de Vídeo, Vídeo homologado → Mesa 1-Clique, Navegação → Globo, Configurações → Conexão); uma página web não abre aplicativos nativos do DiLink.
+- **Verificação:** Vitest (snapshot: 6 regras) e Playwright nos 4 perfis, BYD horizontal/vertical/rotação real, gaveta, S23 412 px sem overflow.
