@@ -8,6 +8,27 @@ import type { StageState } from "@/types/jarvis";
 export const surfaceKey = (id: string) => `s:${id}`;
 export const moduleKey = (id: string) => `m:${id}`;
 
+/** Only explicit, local layout commands; everything else stays with Hermes. */
+export function parseStageCommand(text: string): "minimize" | "cascade" | 0 | 1 | 2 | null {
+  const normalized = text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim().replace(/[.!?]+$/, "");
+  if (/^(esconde|minimiza)( a interface| o jarvis)?$/.test(normalized)) return "minimize";
+  if (normalized === "coloca em cascata") return "cascade";
+  const ordinal = /^traz o (primeiro|segundo|terceiro)$/.exec(normalized)?.[1];
+  return ordinal === "primeiro" ? 0 : ordinal === "segundo" ? 1 : ordinal === "terceiro" ? 2 : null;
+}
+
+export function stageOrdinalKey(surfaceOrder: readonly string[], st: StageState, index: number): string | null {
+  return [...surfaceOrder.map(surfaceKey), ...st.modules.map(moduleKey)].filter((key) => !st.stowed.includes(key))[index] ?? null;
+}
+
+/** Keep the drag handle reachable, while allowing movement to every screen corner. */
+export function constrainBladePosition(x: number, y: number, rect: { left: number; top: number; width: number }, viewport: { width: number; height: number }) {
+  return {
+    x: Math.max(48 - rect.width - rect.left, Math.min(viewport.width - 48 - rect.left, x)),
+    y: Math.max(-rect.top, Math.min(viewport.height - 48 - rect.top, y)),
+  };
+}
+
 export const emptyStage = (): StageState => ({ modules: [], focus: null, stowed: [] });
 
 export interface StageView {

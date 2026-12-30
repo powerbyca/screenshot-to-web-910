@@ -59,3 +59,13 @@ Ordem obrigatória: M1 → M2 → M3 → M4 → M5 → M6. Cada marco só fecha 
 - **Contrato assumido (sem o arquivo real em mãos):** nomes dos 5 blocos e dos campos citados na ordem do Comandante são lidos literalmente; para o resto (lista de subpastas, últimas tasks, comentários, portas, skills) o leitor aceita variações comuns de nome e formato. Conferir com o arquivo real.
 - **Gaveta do BYD:** os atalhos abrem áreas do próprio Jarvis (Mídia → Estúdio de Vídeo, Vídeo homologado → Mesa 1-Clique, Navegação → Globo, Configurações → Conexão); uma página web não abre aplicativos nativos do DiLink.
 - **Verificação:** Vitest (snapshot: 6 regras) e Playwright nos 4 perfis, BYD horizontal/vertical/rotação real, gaveta, S23 412 px sem overflow.
+
+## Etapa 1 de 3 — Palco espacial cristal (30/12/2026)
+
+- Vidro frontal com um único plano de blur (16px desktop, 8px mobile/BYD), fio especular cobre/ouro e sombra suave; painéis internos e cartões traseiros sem blur sobreposto.
+- Nascimento/recolhimento radial em transform/opacity com curva de mola; arraste mantém a alça acessível; Ampliar ocupa a viewport e Restaurar devolve a janela. Movimento reduzido respeitado.
+- Cascata em perspectiva, comandos locais `coloca em cascata`, `traz o primeiro/segundo/terceiro`, `esconde`/`minimiza`; apresentação remove cabeçalho e controles secundários; interface recolhida conserva as janelas e retorna pela fotografia real do núcleo.
+- Aura cobre/ouro por estados reais e atmosfera com transição gradual da emissão; cinema escurece o fundo. Micro-som Web Audio opcional, inicialmente mudo, bloqueado durante reprodução de vídeo.
+- Recibo de uma linha com horário: Desfazer apenas operações reversíveis de organização local; Parar só durante execução real. Exclusão A2UI não oferece desfazer fictício.
+- Verificação: 33 testes passaram; Playwright verificou maximização, restauração, arraste, cascata, ordem por texto, Guardar/Restaurar/Fechar/Desfazer, apresentação, recolhimento e mudo, desktop 1280×1800 e mobile 390×844, sem erros de console ou problemas DOM reportados. Typecheck limpo.
+- Não verificado em hardware físico: 60 FPS no BYD, percepção acústica e fala pelo microfone; ponte real não disponível. Rotas, maplibre-gl, Orb.tsx e jarvis-core.webp preservados. Etapas 2 e 3 não incluídas neste pedido.

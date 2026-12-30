@@ -342,6 +342,13 @@ export interface UIState {
   bootDone: boolean;
   bootPreview: boolean;
   bubbleVisible: boolean;
+  minimized: boolean;
+  presentation: boolean;
+  cascade3d: boolean;
+  coreCorner: boolean;
+  tactileMuted: boolean;
+  stageMaximized: boolean;
+  stageReceipt: { action: string; at: number; undoStage?: StageState } | null;
   permissionMode: PermissionMode;
   pendingImage: string | null;
   listening: boolean;

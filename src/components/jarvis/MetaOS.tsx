@@ -41,10 +41,12 @@ export function MetaOS() {
       {ui.mode !== "dashboard" && <Atmosphere />}
       {!ui.bootDone && <BootSplash onDone={finishBoot} />}
       {ui.bootPreview && <MiniJarvisPreview onDone={finishPreview} />}
-      <TelemetryBar />
-      {ui.mode === "stage" && <FluidStage />}
-      {ui.mode === "dashboard" && <Dashboard />}
-      {ui.mode === "cockpit" && <Cockpit />}
+      {!ui.minimized && !ui.presentation && !ui.stageMaximized && <TelemetryBar />}
+      <div className={cn("flex flex-1 flex-col", ui.minimized && "hidden")}>
+        {ui.mode === "stage" && <FluidStage />}
+        {ui.mode === "dashboard" && <Dashboard />}
+        {ui.mode === "cockpit" && <Cockpit />}
+      </div>
       <ConnectionModal />
       <ApprovalsSheet />
       <BotRoom />

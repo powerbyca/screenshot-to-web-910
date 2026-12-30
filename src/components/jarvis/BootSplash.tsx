@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useJarvis } from "@/store/jarvisStore";
 import { playBootAudio } from "@/lib/bootAudio";
+import coreUrl from "@/assets/jarvis-core.webp";
 import { clamp01, CORE_FIT, drawHudCore, easeOut, frac, hash, lerp, readHudPalette, rgba, startHudLoop, TAU, type Rgb } from "./hudCore";
 
 const TOTAL_S = 4.5;
@@ -452,17 +453,18 @@ export function MiniJarvisPreview({ onDone }: { onDone: () => void }) {
 
 export function FloatingBubble() {
   const visible = useJarvis((s) => s.ui.bubbleVisible);
+  const minimized = useJarvis((s) => s.ui.minimized);
   const setUI = useJarvis((s) => s.setUI);
   if (!visible) return null;
   return (
     <button
       type="button"
-      onClick={() => setUI({ bubbleVisible: false })}
-      aria-label="Fechar bolinha Mini-Jarvis"
-      title="Mini-Jarvis — clique para fechar a prévia"
-      className="glow-amber fixed right-5 bottom-24 z-50 flex size-12 items-center justify-center rounded-full border border-amber/60 bg-surface"
+      onClick={() => setUI({ bubbleVisible: false, minimized: false })}
+      aria-label={minimized ? "Restaurar interface Jarvis" : "Fechar bolinha Mini-Jarvis"}
+      title={minimized ? "Restaurar interface Jarvis" : "Mini-Jarvis — clique para fechar a prévia"}
+      className="glow-amber fixed right-5 bottom-5 z-50 flex size-16 items-center justify-center rounded-full bg-obsidian/40"
     >
-      <span className="size-5 rounded-full bg-amber animate-orb-breathe" />
+      <img src={coreUrl} alt="" width={64} height={64} className="size-16 rounded-full object-contain" />
     </button>
   );
 }

@@ -35,6 +35,7 @@ interface Particle {
  */
 export function Atmosphere() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const cinema = useJarvis((s) => s.ui.presentation);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -58,6 +59,8 @@ export function Atmosphere() {
     const parts: Particle[] = [];
     let origin: { x: number; y: number; r: number } | null = null;
     let flow = FLOW.OFFLINE;
+    let rate = flow.rate;
+    let speed = flow.speed;
     let probe = 0;
     let carry = 0;
     let last = -1;
@@ -74,12 +77,14 @@ export function Atmosphere() {
         flow = FLOW[deriveOrbState(useJarvis.getState())];
       }
       if (origin) {
-        carry = Math.min(4, carry + flow.rate * dt);
+        rate += (flow.rate - rate) * Math.min(1, dt * 2);
+        speed += (flow.speed - speed) * Math.min(1, dt * 2);
+        carry = Math.min(4, carry + rate * dt);
         while (carry >= 1 && parts.length < MAX_PARTICLES) {
           carry -= 1;
           const a = Math.random() * TAU;
           const r0 = origin.r * (0.12 + Math.random() * 0.6);
-          const v = (10 + Math.random() * 30) * flow.speed;
+          const v = (10 + Math.random() * 30) * speed;
           parts.push({
             x: origin.x + Math.cos(a) * r0,
             y: origin.y + Math.sin(a) * r0,
@@ -139,7 +144,7 @@ export function Atmosphere() {
   }, []);
 
   return (
-    <div aria-hidden className="jarvis-atmosphere pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+    <div aria-hidden className="jarvis-atmosphere pointer-events-none fixed inset-0 -z-10 overflow-hidden transition-opacity duration-700" style={{ opacity: cinema ? 0.6 : 1 }}>
       <div className="jarvis-mist jarvis-mist-a" />
       <div className="jarvis-mist jarvis-mist-b" />
       <div className="jarvis-mist jarvis-mist-c" />
