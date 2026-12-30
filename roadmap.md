@@ -1,6 +1,8 @@
-# Etapa 1 — Palco espacial cristal
+# Etapa 2 — Vídeos, Olho de Deus e slots oficiais
 
-- [x] Vidro em três profundidades e aura por estado real.
-- [x] Janelas livres, ampliar/recolher, cascata 3D e apresentação.
-- [x] Bolha real, comandos locais, som opcional e recibo executivo.
-- [x] Testes, verificação no navegador e registro no ledger.
+- [x] Vídeos incorporáveis da ponte, seleção, cinema, interlocução e janela interna.
+- [x] Globo existente integrado ao palco/BYD, quatro camadas reais desligadas.
+- [x] Slots oficiais, tarja removida e regra de não disparo.
+- [x] Testes, navegador, documentação dos contratos e ledger.
+- [ ] Receber os dois MP4 oficiais do dono e verificar reprodução/voz original.
+- [ ] Validar o contrato com a ponte real de mídia/Olho de Deus no Predator (depende do serviço local).

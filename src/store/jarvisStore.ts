@@ -18,6 +18,8 @@ import type {
   StageState,
   Telemetry,
   UIState,
+  MediaState,
+  EyeState,
 } from "@/types/jarvis";
 import { applyEnvelope, type A2UIEnvelope } from "@/lib/a2uiEngine";
 import { detectPhantom } from "@/lib/fleet";
@@ -130,6 +132,8 @@ const emptyRun = (): RunState => ({
 });
 
 const emptyUI = (): UIState => ({
+  mainModule: null,
+  neuralTransition: null,
   mode: "cockpit",
   profile: "predator",
   bydOrientation: "auto",
@@ -154,6 +158,8 @@ const emptyUI = (): UIState => ({
 });
 
 export interface JarvisActions {
+  patchMedia: (p: Partial<MediaState>) => void;
+  patchEye: (p: Partial<EyeState>) => void;
   setConnection: (p: Partial<ConnectionState>) => void;
   setUrls: (u: Partial<ConnectionUrls>) => void;
   setTelemetry: (p: Partial<Telemetry>) => void;
@@ -187,6 +193,10 @@ export interface JarvisActions {
 export type JarvisStore = JarvisOSState & JarvisActions;
 
 export const useJarvis = create<JarvisStore>()((set) => ({
+  media: { query: "", requestId: null, results: [], status: "waiting", error: null, selected: null, view: "cascade", quiet: false, paused: false, currentTime: null, explaining: false, explanation: null, explanationRequestId: null },
+  eye: { enabled: { routes: false, flights: false, ships: false, cameras: false }, points: { routes: [], flights: [], ships: [], cameras: [] } },
+  patchMedia: (p) => set((s) => ({ media: { ...s.media, ...p } })),
+  patchEye: (p) => set((s) => ({ eye: { ...s.eye, ...p } })),
   connection: emptyConnection(),
   telemetry: emptyTelemetry(),
   models: { options: [], auxiliary: [], activeModel: null, isPhantomModel: false, loadedAt: null },
@@ -208,6 +218,8 @@ export const useJarvis = create<JarvisStore>()((set) => ({
       telemetry: emptyTelemetry(),
       fleet: { ...s.fleet, agents: [], handoffs: [], duplicates: [], updatedAt: null },
       spaces: {},
+      media: { ...s.media, results: [], selected: null, view: "cascade", status: "waiting", explanation: null },
+      eye: { ...s.eye, points: { routes: [], flights: [], ships: [], cameras: [] } },
       secondBrain: emptySecondBrain(),
       governance: { ...emptyGovernance(), approvals: s.governance.approvals.filter((a) => a.source === "local") },
       models: { options: [], auxiliary: [], activeModel: null, isPhantomModel: false, loadedAt: null },

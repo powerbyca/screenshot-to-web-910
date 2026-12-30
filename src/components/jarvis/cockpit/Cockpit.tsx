@@ -1,3 +1,4 @@
+import { activateModule } from "@/lib/moduleNavigation";
 import { useCallback, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight, ChevronUp, Film, Music2, Navigation, Settings2, type LucideIcon } from "lucide-react";
 import { deriveOrbState, useJarvis } from "@/store/jarvisStore";
@@ -128,9 +129,9 @@ function CarDrawer() {
   const dragged = useRef(false);
   const setUI = useJarvis((s) => s.setUI);
   const items: { label: string; icon: LucideIcon; go: () => void }[] = [
-    { label: "Mídia", icon: Music2, go: () => setUI({ mode: "dashboard", activeSpace: "video-flow" }) },
+    { label: "Mídia", icon: Music2, go: () => activateModule("media-cascade") },
     { label: "Vídeo homologado", icon: Film, go: () => setUI({ mode: "dashboard", activeSpace: "snap-mesa" }) },
-    { label: "Navegação", icon: Navigation, go: () => setUI({ mode: "dashboard", activeSpace: "bible" }) },
+    { label: "Navegação", icon: Navigation, go: () => activateModule("eye-globe") },
     { label: "Configurações rápidas", icon: Settings2, go: () => setUI({ connectionModalOpen: true }) },
   ];
   return (

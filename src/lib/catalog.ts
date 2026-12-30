@@ -6,6 +6,8 @@
 import type { SnapshotBlockId } from "@/types/jarvis";
 
 export type SpaceKind =
+  | "media-cascade"
+  | "eye-globe"
   | "snapshot"
   | "studio-hub"
   | "mesa"
@@ -54,6 +56,8 @@ export const DOCK_GROUPS: DockGroup[] = [
     id: "g1",
     label: "Visões Estruturais",
     spaces: [
+      { id: "media-cascade", label: "Vídeos em Cascata", kind: "media-cascade", icon: "Clapperboard" },
+      { id: "eye-globe", label: "Globo 3D — Olho de Deus", kind: "eye-globe", icon: "Globe2" },
       { id: "studio-hub", label: "Estúdio & Espaços Multi-Cursor", kind: "studio-hub", icon: "MonitorPlay" },
       { id: "mesa", label: "Mesa Diretora & Fluxo Neural", kind: "mesa", icon: "Network" },
       { id: "brain", label: "Segundo Cérebro Autoevolutivo", kind: "brain", icon: "BrainCircuit" },

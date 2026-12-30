@@ -50,7 +50,7 @@ Jarvis Meta-OS (Holding Power by CA). These rules are binding for every agent an
 - **Atmosphere.** Cockpit and Stage use `Atmosphere.tsx` (decorative particles born at `[data-orb-core]`); `tech-grid` stays only on the Dashboard. Why: owner wants a living background, no grid.
 - **Spatial stage.** Blade rules live as pure functions in `src/lib/stage.ts` over `ui.stage`; blade controls hide only under `@media(hover:hover)`. Why: testable, reachable on touch.
 - **Brand text.** `POWER BY CA` is rendered only in `BootSplash`/`MiniJarvisPreview`; the Orb centre never holds text. Why: legibility on PC, S23 Ultra and BYD.
-- **Intro video slot.** `public/intro-powerbyca.mp4` is detected at build time via the `__INTRO_MP4__` define in `vite.config.ts`, never by a runtime probe. Why: a missing file must not produce a console 404.
+- **Official video slots.** `public/media/intro_powerbyca_limpa_hd.mp4` and `public/media/motor_neural_oficial_hd_voz_sistema.mp4` are detected at build time via `__INTRO_MP4__`/`__NEURAL_MP4__`. App openings use `activateModule`; quick commands never trigger the neural slot. Why: no missing-file 404 or unsolicited immersion.
 - **Boot audio.** `src/lib/bootAudio.ts` synthesises with Web Audio only, starts only after user activation and always ends with a gain release. Why: autoplay policy and no click/cut.
 - **Esri imagery.** Raster source `maxzoom` stays 17 with map `maxZoom` 20 (overzoom). Why: higher source zoom returns grey "Map data not yet available" tiles.
 - **CEP search.** 8-digit CEP goes to BrasilAPI v2 first, ViaCEP if it is down; Nominatim only geocodes that official address when no coordinates came back, never the CEP digits as free text. Why: free-text CEP lands in the wrong city.

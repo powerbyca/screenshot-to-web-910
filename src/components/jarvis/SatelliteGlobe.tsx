@@ -19,11 +19,6 @@ import { parseCep, reverseGeocode, searchAddress, searchCep, type GeoResult } fr
 import { cn } from "@/lib/utils";
 import { Pill } from "./primitives";
 
-let workerSet = false;
-if (typeof window !== "undefined" && !workerSet) {
-  setWorkerUrl(workerUrl);
-  workerSet = true;
-}
 
 const ESRI_ATTR = "Esri, Vantor, Earthstar Geographics, and the GIS User Community";
 const OFM_DARK = "https://tiles.openfreemap.org/styles/dark";
@@ -160,8 +155,12 @@ export default function SatelliteGlobe({
   markers,
   center,
   zoom,
+  hideFleet,
+  routes,
 }: {
   compact?: boolean;
+  hideFleet?: boolean;
+  routes?: { lat: number; lng: number }[];
   markers?: { lat: number; lng: number; label: string }[];
   center?: [number, number];
   zoom?: number;
@@ -186,16 +185,19 @@ export default function SatelliteGlobe({
   // init
   useEffect(() => {
     if (!containerRef.current) return;
+    setWorkerUrl(workerUrl);
     const map = new MlMap({
       container: containerRef.current,
       style: OFM_DARK,
       transformStyle: hybridTransform,
-      center: center ?? [-47.9292, -15.7801],
+      center: center ?? [-49.1189, -15.3238],
       zoom: zoom ?? 1.6,
       maxZoom: MAP_MAXZOOM,
       attributionControl: { compact: false },
     });
     mapRef.current = map;
+    const resizeObserver = new ResizeObserver(() => map.resize());
+    resizeObserver.observe(containerRef.current);
     map.on("style.load", () => {
       map.setProjection({ type: "globe" });
     });
@@ -239,6 +241,7 @@ export default function SatelliteGlobe({
       });
     }
     return () => {
+      resizeObserver.disconnect();
       map.remove();
       mapRef.current = null;
     };
@@ -260,7 +263,7 @@ export default function SatelliteGlobe({
     const map = mapRef.current;
     if (!map) return;
     fleetMarkers.current.forEach((m) => m.remove());
-    fleetMarkers.current = geoPoints.map((p) => {
+    fleetMarkers.current = (hideFleet || status === "offline" ? [] : geoPoints).map((p) => {
       const el = markerEl("fleet");
       el.title = `${p.botId} · ${[p.cidade, p.pais].filter(Boolean).join(", ")}`;
       el.addEventListener("click", (e) => {
@@ -269,7 +272,7 @@ export default function SatelliteGlobe({
       });
       return new Marker({ element: el }).setLngLat([p.lng, p.lat]).addTo(map);
     });
-  }, [geoPoints, setUI]);
+  }, [geoPoints, setUI, hideFleet, status]);
 
   // A2UI markers
   useEffect(() => {
@@ -280,6 +283,21 @@ export default function SatelliteGlobe({
       new Marker({ element: markerEl("a2ui") }).setLngLat([m.lng, m.lat]).setPopup(new Popup().setText(m.label)).addTo(map),
     );
   }, [markers]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const drawRoutes = () => {
+      if (map.getLayer("eye-bot-routes")) map.removeLayer("eye-bot-routes");
+      if (map.getSource("eye-bot-routes")) map.removeSource("eye-bot-routes");
+      if (!routes?.length) return;
+      map.addSource("eye-bot-routes", { type: "geojson", data: { type: "FeatureCollection", features: routes.map((p) => ({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: [[-49.1189, -15.3238], [p.lng, p.lat]] } })) } });
+      map.addLayer({ id: "eye-bot-routes", type: "line", source: "eye-bot-routes", paint: { "line-color": "#E69F38", "line-width": 1.5, "line-opacity": 0.6 } });
+    };
+    if (map.isStyleLoaded()) drawRoutes();
+    map.on("style.load", drawRoutes);
+    return () => { map.off("style.load", drawRoutes); };
+  }, [routes]);
 
   const runSearch = async () => {
     if (!query.trim() || searching) return;
@@ -372,11 +390,11 @@ export default function SatelliteGlobe({
           ))}
         </span>
         {fallback && mode === "hybrid" && <Pill tone="amber">RÓTULOS ESRI (FALLBACK)</Pill>}
-        {geoPoints.length === 0 ? (
-          <Pill tone="muted" className="bg-obsidian/85">0 BOTS GEOLOCALIZADOS{status === "offline" ? " (PONTE OFFLINE)" : ""}</Pill>
+        {!hideFleet && (geoPoints.length === 0 ? (
+          <Pill tone="muted" className="bg-obsidian/85">{status === "offline" ? "-- BOTS · PONTE OFFLINE" : "Nenhum bot geolocalizado recebido"}</Pill>
         ) : (
           <Pill tone="ok" className="bg-obsidian/85">{geoPoints.length} BOTS GEOLOCALIZADOS</Pill>
-        )}
+        ))}
       </div>
       <div ref={containerRef} className={cn("w-full", compact ? "h-[540px] min-h-[540px]" : "h-[72vh] min-h-[540px]")} />
     </div>

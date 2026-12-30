@@ -17,6 +17,9 @@ import { BeforeAfterSpace, ColabSpace, EbooksSpace } from "./spaces/MediaSpaces"
 import { OpsSpace } from "./spaces/OpsSpace";
 import { BibleView } from "./BibleView";
 import { Pill } from "./primitives";
+import { activateModule } from "@/lib/moduleNavigation";
+import { MediaCascadeSpace } from "./spaces/MediaCascadeSpace";
+import { EyeGlobeSpace } from "./spaces/EyeGlobeSpace";
 import { SnapshotBlock } from "./cockpit/Blocks";
 
 const MesaDiretora = lazy(() => import("./MesaDiretora"));
@@ -34,7 +37,6 @@ function GraphFallback() {
 
 function SpaceSummaryGrid() {
   const spaces = useJarvis((s) => s.spaces);
-  const setUI = useJarvis((s) => s.setUI);
   return (
     <div className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6">
       {DOCK_GROUPS.filter((g) => !CORE_GROUP_IDS.includes(g.id)).flatMap((g) => g.spaces).map((sp) => {
@@ -46,7 +48,7 @@ function SpaceSummaryGrid() {
           <button
             key={sp.id}
             type="button"
-            onClick={() => setUI({ activeSpace: sp.id })}
+            onClick={() => activateModule(sp.id, "dashboard")}
             className="glass grid min-w-0 gap-1 rounded-lg p-2 text-left hover:border-amber/40"
           >
             <div className="flex min-w-0 items-center gap-1.5">
@@ -66,6 +68,8 @@ function SpaceSummaryGrid() {
 
 export function SpaceContent({ space }: { space: DockSpace }) {
   switch (space.kind) {
+    case "media-cascade": return <MediaCascadeSpace />;
+    case "eye-globe": return <EyeGlobeSpace />;
     case "snapshot":
       return space.block ? <SnapshotBlock id={space.block} /> : null;
     case "studio-hub":
@@ -137,13 +141,12 @@ function useDockSections(): { groups: DockGroup[]; standby: DockSpace[] } {
 
 function DockItem({ sp, muted }: { sp: DockSpace; muted?: boolean }) {
   const on = useJarvis((s) => s.ui.activeSpace === sp.id);
-  const setUI = useJarvis((s) => s.setUI);
   const Icon = SPACE_ICONS[sp.icon] ?? Sparkles;
   return (
     <li>
       <button
         type="button"
-        onClick={() => setUI({ activeSpace: sp.id })}
+        onClick={() => activateModule(sp.id, "dashboard")}
         aria-current={on ? "page" : undefined}
         className={cn(
           "flex w-full min-w-0 items-center gap-2 rounded px-2 py-1.5 text-left text-[12px]",
@@ -200,11 +203,10 @@ function Dock() {
 
 function MobileDock() {
   const active = useJarvis((s) => s.ui.activeSpace);
-  const setUI = useJarvis((s) => s.setUI);
   const { groups, standby } = useDockSections();
   return (
     <div className="lg:hidden">
-      <Select value={active} onValueChange={(v) => setUI({ activeSpace: v })}>
+      <Select value={active} onValueChange={(v) => activateModule(v, "dashboard")}>
         <SelectTrigger className="w-full border-hairline" aria-label="Escolher espaço">
           <SelectValue />
         </SelectTrigger>

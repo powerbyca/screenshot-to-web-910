@@ -4,6 +4,7 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrig
 import { useJarvis } from "@/store/jarvisStore";
 import { startRun, stopRun } from "@/lib/jarvisBridge";
 import { handleStageCommand } from "@/lib/stageFeedback";
+import { handleMediaCommand } from "@/lib/mediaController";
 import { REFERENCE_MODEL_CATALOG } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 import { PauseButton, VoiceButton } from "./cockpit/Controls";
@@ -80,7 +81,7 @@ export function CommandBar({
     const t = text.trim();
     if (!t) return;
     setText("");
-    if (handleStageCommand(t)) return;
+    if (handleMediaCommand(t) || handleStageCommand(t)) return;
     setUI({ pendingImage: null });
     void startRun(t, pendingImage);
   };

@@ -50,5 +50,21 @@ Inclua também a URL de preview HTTPS se for usar o painel fora do Predator. Rei
 - Tokens (`API_SERVER_KEY`, `AUDIO_API_KEY`) são digitados no modal **Conectar ao Predator** e ficam só na memória da aba. Nunca em `VITE_*`.
 - Abrir o painel dentro de iframe bloqueia acesso à rede local (LNA): use aba própria.
 
-## Abertura em vídeo (opcional)
-Para trocar a abertura vetorial por um vídeo próprio, copie o arquivo para `public/intro-powerbyca.mp4` **antes** do `npm run build`. O build detecta o arquivo; sem ele, a abertura vetorial 60fps roda normalmente. O vídeo termina com fade de imagem e volume nos últimos 600 ms.
+## Vídeos oficiais (opcionais, locais)
+Coloque os arquivos em `public/media/` **antes** de compilar:
+- `intro_powerbyca_limpa_hd.mp4`: abertura uma vez por sessão; Pular/ESC; sem arquivo, núcleo vivo sem tarja.
+- `motor_neural_oficial_hd_voz_sistema.mp4`: somente ao abrir módulo principal diferente. Áudio original sem substituição; Pular/ESC/STOP. Sem arquivo, expansão radial de 1,5s, sem WebGL extra.
+
+Os slots são detectados em build: nunca há sondagem HTTP de arquivo ausente. Reinicie a compilação após adicionar MP4. A reprodução com áudio continua sujeita à ativação exigida pelo navegador.
+
+## Contrato da Ponte de Mídia / Olho de Deus — Etapa 2
+Este é o contrato **esperado pelo cliente**, ainda não confirmado no Predator. Nenhum serviço de busca ou geração foi adicionado ao repositório: a ponte local precisa implementar estes eventos no WebSocket existente `/ws`.
+
+- Saída `media_search`: `{type, requestId, query, embeddableOnly:true, sideEffect:false}`.
+- Entrada `media_results`: `{type:"media_results",data:{requestId,results:[...]}}`. Cada resultado precisa de `id`, `title`, `embeddable:true`, `kind:"video"|"youtube"`, `url`; opcionais `thumbnail`, `durationSeconds` (ausente = `null`/`--`). `video` é mídia direta HTTP(S) ou caminho local; `youtube` somente URL HTTPS `/embed/<id>` de `www.youtube.com` ou `www.youtube-nocookie.com`. Não envie página watch externa. Resultados não incorporáveis ou marcados `mock_data:true` são recusados.
+- Saída `media_explain`: `{type,requestId,videoId,currentTime:number|null,sideEffect:false}`; a ponte deve obter o contexto real do vídeo, sem inventar uma descrição.
+- Entrada `media_explanation`: `{type:"media_explanation",data:{requestId,videoId,text}}`; somente a solicitação e o vídeo atuais são aceitos.
+- Saída `eye_subscribe`: `{type,layers:["routes"|"flights"|"ships"|"cameras"],sideEffect:false}`. Todas as camadas começam desligadas.
+- Entrada `eye_data`: `{type:"eye_data",data:{routes:[],flights:[],ships:[],cameras:[]}}`. Pontos: `{id,label,lat,lng}` com coordenadas reais válidas. Rotas desenham Goianésia-GO → ponto recebido. Sem WebSocket conectado, não há overlay de tráfego.
+
+Busca por texto/voz e reprodução não abrem janela externa. O player usa mídia direta ou iframe incorporado. A explicação pausa o vídeo e espera texto real da ponte; não existe análise de imagem gerada localmente neste cliente. "Assistir" cancela fala ativa e impede nova fala enquanto estiver quieto.

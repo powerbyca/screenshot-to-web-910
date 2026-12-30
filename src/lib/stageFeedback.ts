@@ -1,12 +1,13 @@
 import { useJarvis } from "@/store/jarvisStore";
 import { focusBlade, parseStageCommand, stageOrdinalKey } from "./stage";
 import type { StageState } from "@/types/jarvis";
+import { activateModule } from "./moduleNavigation";
 
 /** Browser APIs are invoked only after explicit user interaction. No media files. */
 export function stageFeedback(action: string, sound = false, undoStage?: StageState) {
   const state = useJarvis.getState();
   state.setUI({ stageReceipt: { action, at: Date.now(), ...(undoStage ? { undoStage } : {}) } });
-  if (!sound || state.ui.tactileMuted || [...document.querySelectorAll("video")].some((video) => !video.paused && !video.ended)) return;
+  if (!sound || state.ui.tactileMuted || (state.media.selected && !state.media.paused) || [...document.querySelectorAll("video")].some((video) => !video.paused && !video.ended)) return;
   try {
     const ctx = new AudioContext();
     const oscillator = ctx.createOscillator();
@@ -38,7 +39,8 @@ export function handleStageCommand(text: string): boolean {
   } else {
     const key = stageOrdinalKey(state.a2ui.order, state.ui.stage, command);
     if (key) {
-      state.updateStage((st) => focusBlade(st, key));
+      if (key.startsWith("m:")) activateModule(key.slice(2));
+      else state.updateStage((st) => focusBlade(st, key));
       stageFeedback("Janela trazida à frente", true);
     } else stageFeedback("Essa janela não está aberta");
   }

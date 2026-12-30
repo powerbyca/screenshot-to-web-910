@@ -334,6 +334,8 @@ export interface StageState {
 }
 
 export interface UIState {
+  mainModule: string | null;
+  neuralTransition: { id: number; moduleId: string } | null;
   mode: ViewMode;
   profile: DeviceProfile;
   bydOrientation: BydOrientation;
@@ -358,6 +360,8 @@ export interface UIState {
 }
 
 export interface JarvisOSState {
+  media: MediaState;
+  eye: EyeState;
   connection: ConnectionState;
   telemetry: Telemetry;
   models: ModelsState;
@@ -369,6 +373,36 @@ export interface JarvisOSState {
   a2ui: { surfaces: Record<string, A2UISurface>; order: string[] };
   snapshot: SnapshotState;
   ui: UIState;
+}
+
+export interface MediaVideo {
+  id: string;
+  title: string;
+  thumbnail: string | null;
+  durationSeconds: number | null;
+  kind: "video" | "youtube";
+  url: string;
+}
+export interface MediaState {
+  query: string;
+  requestId: string | null;
+  results: MediaVideo[];
+  status: "waiting" | "searching" | "ready" | "error";
+  error: string | null;
+  selected: MediaVideo | null;
+  view: "cascade" | "fullscreen" | "floating";
+  quiet: boolean;
+  paused: boolean;
+  currentTime: number | null;
+  explaining: boolean;
+  explanation: string | null;
+  explanationRequestId: string | null;
+}
+export type EyeLayer = "routes" | "flights" | "ships" | "cameras";
+export interface EyePoint { id: string; label: string; lat: number; lng: number }
+export interface EyeState {
+  enabled: Record<EyeLayer, boolean>;
+  points: Record<EyeLayer, EyePoint[]>;
 }
 
 /* ───────── cockpit_live_snapshot.json (5 blocos reais, mock_data = false) ───────── */

@@ -11,6 +11,8 @@ import { BootSplash, FloatingBubble, MiniJarvisPreview } from "./BootSplash";
 import { BotRoom } from "./BotRoom";
 import { Atmosphere } from "./Atmosphere";
 import { ensureCoreLayers } from "./hudCore";
+import { MediaPlayer } from "./MediaPlayer";
+import { NeuralTransition } from "./NeuralTransition";
 import { cn } from "@/lib/utils";
 
 const BOOT_KEY = "jarvis.booted";
@@ -50,6 +52,8 @@ export function MetaOS() {
       <ConnectionModal />
       <ApprovalsSheet />
       <BotRoom />
+      <MediaPlayer />
+      <NeuralTransition />
       <FloatingBubble />
     </div>
   );

@@ -7,6 +7,7 @@
 import { getJarvis, newId } from "@/store/jarvisStore";
 import { parseEnvelope } from "@/lib/a2uiEngine";
 import { normalizeAgent } from "@/lib/fleet";
+import { EYE_LAYERS, parseEyePoints, parseMediaVideos } from "@/lib/mediaContract";
 import type {
   AddressSpace,
   Agent,
@@ -349,6 +350,8 @@ export function openBridgeSocket(): void {
   };
   socket.onclose = () => {
     getJarvis().setConnection({ wsConnected: false });
+    getJarvis().patchMedia({ results: [], status: "waiting", paused: true });
+    getJarvis().patchEye({ points: { routes: [], flights: [], ships: [], cameras: [] } });
     const st = getJarvis().connection.status;
     if (st === "connected" || st === "degraded") {
       reconnectTimer = setTimeout(openBridgeSocket, 4000);
@@ -432,6 +435,23 @@ export function ingestBridgeEvent(evt: unknown): void {
   const data = evt["data"] ?? evt;
   const s = getJarvis();
   switch (type) {
+    case "media_results":
+      if (isRec(data) && data["mock_data"] !== true && data["requestId"] === s.media.requestId) {
+        s.patchMedia({ results: parseMediaVideos(data["results"]), status: "ready", error: null });
+      }
+      break;
+    case "media_explanation":
+      if (isRec(data) && data["mock_data"] !== true && data["requestId"] === s.media.explanationRequestId && data["videoId"] === s.media.selected?.id && typeof data["text"] === "string") {
+        s.patchMedia({ explanation: data["text"] });
+      }
+      break;
+    case "eye_data":
+      if (isRec(data) && data["mock_data"] !== true) {
+        const points = { ...s.eye.points };
+        for (const layer of EYE_LAYERS) if (layer in data) points[layer] = parseEyePoints(data[layer]);
+        s.patchEye({ points });
+      }
+      break;
     case "telemetry":
       if (isRec(data)) ingestTelemetry(data);
       break;
@@ -867,7 +887,17 @@ export async function transcribe(blob: Blob): Promise<{ text: string; filtered: 
   return { text: String(j["text"] ?? ""), filtered };
 }
 
+let activeSpeech: HTMLAudioElement | null = null;
+let speechGeneration = 0;
+export function silenceSpeech() {
+  speechGeneration++;
+  activeSpeech?.pause();
+  activeSpeech = null;
+  if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
+}
 export async function speak(text: string): Promise<void> {
+  if (getJarvis().media.quiet) return;
+  const generation = speechGeneration;
   const { connection } = getJarvis();
   const res = await bridgeFetch(
     `${connection.urls.audio}/v1/audio/speech`,
@@ -878,8 +908,11 @@ export async function speak(text: string): Promise<void> {
     },
     connection.audioApiKey ?? connection.bearerToken,
   );
-  const url = URL.createObjectURL(await res.blob());
+  const blob = await res.blob();
+  if (getJarvis().media.quiet || generation !== speechGeneration) return;
+  const url = URL.createObjectURL(blob);
   const audio = new Audio(url);
+  activeSpeech = audio;
   audio.onended = () => URL.revokeObjectURL(url);
   await audio.play();
 }

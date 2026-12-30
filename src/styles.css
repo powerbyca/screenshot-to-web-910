@@ -433,3 +433,45 @@
   --xy-controls-button-color: var(--titanium);
   --xy-controls-button-border-color: var(--hairline);
 }
+
+/* Media stays inside the same crystal stage; no external browser windows. */
+.media-player {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  display: flex;
+  flex-direction: column;
+  background: var(--obsidian);
+  animation: blade-born 520ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  font-variant-numeric: tabular-nums;
+}
+.media-screen { flex: 1; min-height: 0; overflow: hidden; }
+.media-player-floating {
+  inset: 84px 16px auto auto;
+  width: min(420px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  border-radius: 16px;
+  box-shadow: var(--stage-volume);
+}
+.media-player-floating .media-screen { flex: none; aspect-ratio: 16 / 9; }
+.media-player-floating { animation: none; }
+.media-player-floating .media-player-controls { max-height: 220px; overflow: auto; }
+.media-player-controls { background: color-mix(in oklab, var(--obsidian) 84%, transparent); transition: opacity 300ms; }
+.media-player-quiet .media-player-controls { opacity: 0.35; }
+.media-player-quiet .media-player-controls:hover, .media-player-quiet .media-player-controls:focus-within { opacity: 1; }
+.media-explanation { position: absolute; right: 16px; top: 80px; bottom: 200px; width: min(360px, calc(100vw - 32px)); overflow: auto; --stage-blur: 16px; }
+.media-cascade-retract { animation: blade-leave 300ms ease-in forwards; }
+.neural-radial { animation: neural-expand 1500ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.neural-radial::before { content: ""; position: absolute; inset: -100%; border-radius: 50%; background: var(--gradient-core); opacity: 0.24; }
+@keyframes neural-expand { from { transform: scale(0.2); opacity: 0; } 35% { opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
+.eye-globe .maplibregl-map { height: min(70dvh, 760px); min-height: 420px; }
+@media (max-width: 767px) {
+  .spatial-stage:has(.media-player) { padding-bottom: 64px; }
+  .stage-inner:has([aria-label="Resultados de vídeos"]) { max-height: 48dvh; overflow-y: auto; }
+  .media-player-controls { max-height: 40dvh; overflow: auto; }
+  .media-explanation { bottom: 42dvh; top: 16px; --stage-blur: 8px; }
+  .eye-globe .maplibregl-map { min-height: 400px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .media-player, .neural-radial, .media-cascade-retract { animation: none; }
+}

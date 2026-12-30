@@ -6,7 +6,7 @@ import { clamp01, CORE_FIT, drawHudCore, easeOut, frac, hash, lerp, readHudPalet
 
 const TOTAL_S = 4.5;
 const PREVIEW_MS = 3000;
-const INTRO_MP4 = "/intro-powerbyca.mp4";
+const INTRO_MP4 = "/media/intro_powerbyca_limpa_hd.mp4";
 const VIDEO_FADE_S = 0.6;
 /** Detectado em build (vite.config.ts): só tenta o vídeo quando o arquivo existe em public/. */
 const HAS_INTRO_MP4 = typeof __INTRO_MP4__ !== "undefined" && __INTRO_MP4__ === true;
@@ -261,22 +261,6 @@ function VectorIntro({ onDone }: { onDone: () => void }) {
           scale = 1 - q * 0.22;
           track = lerp(0.28, 0.02, q);
         }
-        // faixa escura atrás da marca (legibilidade sobre as engrenagens)
-        if (a > 0.01 && alpha > 0) {
-          const bh = R * 0.3 * scale;
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(dx, dy, R * 0.99, 0, TAU);
-          ctx.clip();
-          const band = ctx.createLinearGradient(0, dy - bh, 0, dy + bh);
-          band.addColorStop(0, rgba(pal.obsidian, 0));
-          band.addColorStop(0.3, rgba(pal.obsidian, 0.82 * a));
-          band.addColorStop(0.7, rgba(pal.obsidian, 0.82 * a));
-          band.addColorStop(1, rgba(pal.obsidian, 0));
-          ctx.fillStyle = band;
-          ctx.fillRect(dx - R, dy - bh, R * 2, bh * 2);
-          ctx.restore();
-        }
         title.style.opacity = String(a);
         title.style.letterSpacing = `${track}em`;
         title.style.transform = `translate(calc(-50% + ${dx - cx}px), calc(-50% + ${dy - cy}px)) scale(${scale})`;
@@ -313,7 +297,7 @@ function VectorIntro({ onDone }: { onDone: () => void }) {
   );
 }
 
-/** Slot opcional: `public/intro-powerbyca.mp4`, com fade visual e de volume nos últimos 600 ms. */
+/** Slot opcional: `public/media/intro_powerbyca_limpa_hd.mp4`, com fade visual e de volume nos últimos 600 ms. */
 function VideoIntro({ onDone, onUnavailable }: { onDone: () => void; onUnavailable: () => void }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -373,6 +357,7 @@ export function BootSplash({ onDone }: { onDone: () => void }) {
     >
       {useVideo ? <VideoIntro onDone={onDone} onUnavailable={() => setUseVideo(false)} /> : <VectorIntro onDone={onDone} />}
       <div className="telemetry pointer-events-none absolute inset-x-0 bottom-8 text-center text-[10px] tracking-[0.3em] text-label">CLIQUE OU ESC PARA PULAR</div>
+      <span className="ctl ctl-voice absolute right-4 bottom-4 h-11 rounded-full">Pular</span>
     </div>
   );
 }

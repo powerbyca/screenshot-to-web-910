@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useJarvis } from "@/store/jarvisStore";
 import { transcribe } from "@/lib/jarvisBridge";
+import { handleMediaCommand } from "@/lib/mediaController";
 
 /** Microfone real → Audio API :8643. Onda do Orbe usa o AnalyserNode deste stream. */
 export function useMic(onText: (text: string) => void) {
@@ -41,7 +42,7 @@ export function useMic(onText: (text: string) => void) {
         try {
           const { text, filtered } = await transcribe(new Blob(chunks, { type: rec.mimeType }));
           if (filtered) toast("Transcrição filtrada pelo Hermes", { description: "X-Hermes-Transcript-Filtered: true" });
-          if (text) onText(text);
+          if (text && !handleMediaCommand(text)) onText(text);
         } catch (e) {
           toast("Falha na transcrição", { description: e instanceof Error ? e.message : String(e) });
         }

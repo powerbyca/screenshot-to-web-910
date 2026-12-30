@@ -3,8 +3,9 @@ import { Archive, Focus, Layers, LayoutGrid, Sparkles, X, Menu, MonitorPlay, Vol
 import { useJarvis, deriveOrbState } from "@/store/jarvisStore";
 import { startRun, stopRun } from "@/lib/jarvisBridge";
 import { DOCK_GROUPS, STRUCTURAL_SPACES, findSpace } from "@/lib/catalog";
-import { closeBlade, constrainBladePosition, focusBlade, openModule, resolveStage, stowBlade } from "@/lib/stage";
+import { closeBlade, constrainBladePosition, focusBlade, resolveStage, stowBlade } from "@/lib/stage";
 import { handleStageCommand, stageFeedback } from "@/lib/stageFeedback";
+import { activateModule } from "@/lib/moduleNavigation";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Orb } from "./Orb";
@@ -68,7 +69,7 @@ function useBladeActions(key: string) {
   return {
     leaving,
     onAnimationEnd: () => { if (leaving) finish(leaving); },
-    focus: () => { const before = useJarvis.getState().ui.stage; updateStage((st) => focusBlade(st, key)); stageFeedback("Janela trazida à frente", true, before); },
+    focus: () => { const before = useJarvis.getState().ui.stage; if (key.startsWith("m:")) activateModule(key.slice(2)); else updateStage((st) => focusBlade(st, key)); stageFeedback("Janela trazida à frente", true, before); },
     stow: () => leave("stow"),
     close: () => leave("close"),
   };
@@ -244,10 +245,9 @@ function OrbitalTray({ keys }: { keys: string[] }) {
 /** Lançador lateral discreto: abre módulos reais como lâminas do palco. */
 function StageLauncher() {
   const [open, setOpen] = useState(false);
-  const updateStage = useJarvis((s) => s.updateStage);
   const launch = (id: string) => {
     const before = useJarvis.getState().ui.stage;
-    updateStage((st) => openModule(st, id));
+    activateModule(id);
     stageFeedback(`Abrir ${findSpace(id)?.label ?? id}`, true, before);
     setOpen(false);
   };
@@ -338,7 +338,7 @@ export function FluidStage() {
           </ul>
         )}
       </div>
-      {!ui.presentation && !ui.stageMaximized && <div className="sticky bottom-0 z-20 mx-auto grid w-full max-w-3xl grid-cols-[minmax(0,1fr)] gap-3 px-4 pb-4">
+      {!ui.presentation && !ui.stageMaximized && <div className={cn("bottom-0 z-20 mx-auto grid w-full max-w-3xl grid-cols-[minmax(0,1fr)] gap-3 px-4 pb-4", view.focus === "m:media-cascade" ? "relative" : "sticky")}>
         <ExecutiveReceipt />
         <Transcript />
         <CommandBar mic={mic} />

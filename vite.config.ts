@@ -14,7 +14,8 @@ export default defineConfig({
   vite: {
     // Slot opcional da abertura: detectado em build para nunca gerar 404 no console.
     define: {
-      __INTRO_MP4__: JSON.stringify(existsSync("public/intro-powerbyca.mp4")),
+      __INTRO_MP4__: JSON.stringify(existsSync("public/media/intro_powerbyca_limpa_hd.mp4")),
+      __NEURAL_MP4__: JSON.stringify(existsSync("public/media/motor_neural_oficial_hd_voz_sistema.mp4")),
       __CORE_LOOP_MP4__: JSON.stringify(existsSync("public/jarvis-core-loop.mp4")),
     },
   },
