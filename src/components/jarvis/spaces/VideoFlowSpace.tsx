@@ -4,7 +4,7 @@ import { emptySpace, useJarvis } from "@/store/jarvisStore";
 import { FLOW_MODELS, VIDEO_BOTS } from "@/lib/catalog";
 import { FLOW_DAILY_LIMIT, FLOW_MONTHLY_LIMIT, type CoppaMode } from "@/types/jarvis";
 import { cn } from "@/lib/utils";
-import { requestLocalApproval } from "../NauziraBar";
+import { requestLocalApproval } from "../SafetyLock";
 import { fmt, Metric, Panel, Pill } from "../primitives";
 import { ActivityFeed } from "./StudioSpace";
 import { LiveViewer, useLiveCursors } from "./LiveViewer";

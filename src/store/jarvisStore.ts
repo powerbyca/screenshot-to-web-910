@@ -215,10 +215,13 @@ export const useJarvis = create<JarvisStore>()((set) => ({
     set((s) => ({ telemetry: { ...s.telemetry, ...p, updatedAt: Date.now() } })),
   resetLiveData: () =>
     set((s) => ({
+      snapshot: { data: null, fileName: null, loadedAt: null },
+      a2ui: { surfaces: {}, order: [] },
+      run: { ...emptyRun(), transcript: s.run.transcript },
       telemetry: emptyTelemetry(),
       fleet: { ...s.fleet, agents: [], handoffs: [], duplicates: [], updatedAt: null },
       spaces: {},
-      media: { ...s.media, results: [], selected: null, view: "cascade", status: "waiting", explanation: null },
+      media: { ...s.media, results: [], selected: null, view: "cascade", status: "waiting", explanation: null, requestId: null, explanationRequestId: null, currentTime: null, explaining: false, paused: true, error: null },
       eye: { ...s.eye, points: { routes: [], flights: [], ships: [], cameras: [] } },
       secondBrain: emptySecondBrain(),
       governance: { ...emptyGovernance(), approvals: s.governance.approvals.filter((a) => a.source === "local") },

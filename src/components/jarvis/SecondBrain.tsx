@@ -3,12 +3,11 @@ import { memo, useMemo, useState } from "react";
 import { Background, BackgroundVariant, Controls, Handle, Position, ReactFlow, type Edge, type Node, type NodeProps } from "@xyflow/react";
 import { ArrowRight, Database } from "lucide-react";
 import { useJarvis } from "@/store/jarvisStore";
-import { ECOSYSTEM_NAMES } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
-import { requestLocalApproval } from "./NauziraBar";
+import { requestLocalApproval } from "./SafetyLock";
 import { Awaiting, fmt, Metric, OfflineSeal, Panel, Pill } from "./primitives";
 
-type BrainNodeData = { label: string; kind: "vault" | "eco" | "bot"; sub?: string; live?: boolean };
+type BrainNodeData = { botId?: string; label: string; kind: "vault" | "eco" | "bot"; sub?: string; live?: boolean };
 
 const BrainNode = memo(function BrainNode({ data }: NodeProps<Node<BrainNodeData>>) {
   return (
@@ -42,7 +41,7 @@ export default function SecondBrain() {
   const showBots = zoom >= 0.75;
 
   const { nodes, edges } = useMemo(() => {
-    const eco = brain.ecosystems.length > 0 ? brain.ecosystems.slice(0, 7) : ECOSYSTEM_NAMES.map((name, i) => ({ id: `eco-${i + 1}`, name, botIds: [] as string[] }));
+    const eco = brain.ecosystems;
     const fromBridge = brain.ecosystems.length > 0;
     const n: Node[] = [
       { id: "vault", type: "brain", position: { x: -110, y: -30 }, data: { label: "VAULT CENTRAL", kind: "vault", sub: "pgvector 2048d · Obsidian · state.db · kanban.db · Bot Limbic Memoria" } },
@@ -53,7 +52,7 @@ export default function SecondBrain() {
       const ang = (i / eco.length) * Math.PI * 2 - Math.PI / 2;
       const ex = Math.cos(ang) * R;
       const ey = Math.sin(ang) * R;
-      n.push({ id: ec.id, type: "brain", position: { x: ex - 70, y: ey - 18 }, data: { label: ec.name, kind: "eco", sub: fromBridge ? `${ec.botIds.length} bots` : "aguardando ponte" } });
+      n.push({ id: ec.id, type: "brain", position: { x: ex - 70, y: ey - 18 }, data: { label: ec.name, kind: "eco", sub: fromBridge ? `${ec.macroBlock ? `${ec.macroBlock} · ` : ""}${ec.botIds.length} bots` : "aguardando ponte" } });
       e.push({ id: `v-${ec.id}`, source: "vault", target: ec.id, style: { stroke: "var(--amber)", strokeOpacity: 0.4 } });
       ec.botIds.forEach((bid, j) => {
         const a = agents.find((x) => x.id === bid);
@@ -63,7 +62,7 @@ export default function SecondBrain() {
           id: `b-${ec.id}-${bid}`,
           type: "brain",
           position: { x: Math.cos(bang) * br - 40, y: Math.sin(bang) * br - 10 },
-          data: { label: a?.name ?? bid, kind: "bot", live: a?.status === "running" },
+          data: { botId: bid, label: a?.name ?? bid, kind: "bot", live: a?.status === "running" },
           hidden: !showBots,
         });
         e.push({ id: `e-${ec.id}-${bid}`, source: ec.id, target: `b-${ec.id}-${bid}`, hidden: !showBots, style: { stroke: "var(--hairline)" } });
@@ -81,6 +80,7 @@ export default function SecondBrain() {
 
   return (
     <div className="grid gap-3">
+      {brain.ecosystems.length === 0 && <Awaiting>Categorias / Macro-Blocos · -- · Aguardando estrutura oficial do Predator</Awaiting>}
       <Panel title="Ciclo evolutivo em tempo real" icon={<Database className="size-3.5" />}>
         <div className="grid items-center gap-2 md:grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr]">
           {cycle.map((c, i) => (
@@ -108,7 +108,7 @@ export default function SecondBrain() {
             proOptions={{ hideAttribution: true }}
             onMove={(_, vp) => setZoom(vp.zoom)}
             onNodeClick={(_, n) => {
-              if (n.id.startsWith("b-")) setUI({ roomBotId: n.id.split("-").slice(2).join("-") });
+              if (n.id.startsWith("b-")) setUI({ roomBotId: typeof n.data["botId"] === "string" ? n.data["botId"] : null });
             }}
             className="h-full w-full"
           >

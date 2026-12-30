@@ -1,7 +1,7 @@
 import { ExternalLink, ShieldCheck } from "lucide-react";
 import { emptySpace, useJarvis } from "@/store/jarvisStore";
 import type { DockSpace } from "@/lib/catalog";
-import { requestLocalApproval } from "../NauziraBar";
+import { requestLocalApproval } from "../SafetyLock";
 import { Panel, Pill } from "../primitives";
 import { ActivityFeed } from "./StudioSpace";
 import { LiveViewer } from "./LiveViewer";

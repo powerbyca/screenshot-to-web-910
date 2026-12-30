@@ -257,21 +257,22 @@ function StatCard({ icon, label, value, sub, tone }: { icon: ReactNode; label: s
   );
 }
 
-/** 3 cards compactos do BYD: Mesa 1-Clique, Tarefas Kanban, Saúde & Serviços. */
+/** Desktop-only on-demand cards; never rendered in the car. */
 export function BydCards() {
   const snap = useSnap();
+  const lastFinishedAt = useJarvis((s) => s.run.lastFinishedAt);
   const wait = "Aguardando snapshot";
   const ports = snap?.telemetry.ports ?? [];
-  const up = ports.filter((p) => portTone(p.status) === "ok" || portTone(p.status) === "amber").length;
+  const up = ports.filter((p) => portTone(p.status) === "ok").length;
   const down = ports.some((p) => portTone(p.status) === "error");
   const grill = snap?.audit.grillVerdict ?? snap?.telemetry.grillVerdict ?? null;
   return (
     <>
       <StatCard
         icon={<PackageCheck className="size-4" />}
-        label="Mesa 1-Clique"
-        value={snap?.present.mesa ? fmt(snap.mesa.count) : "--"}
-        sub={snap?.present.mesa ? (snap.mesa.folders[0]?.name ?? "pacotes aprovados") : wait}
+        label="Última Execução"
+        value={lastFinishedAt === null ? "--" : new Date(lastFinishedAt).toLocaleTimeString("pt-BR")}
+        sub={lastFinishedAt === null ? "Aguardando execução real" : new Date(lastFinishedAt).toLocaleDateString("pt-BR")}
       />
       <StatCard
         icon={<ListTodo className="size-4" />}
@@ -284,7 +285,7 @@ export function BydCards() {
         label="Saúde & Serviços"
         value={ports.length > 0 ? `${up}/${ports.length}` : "--"}
         sub={snap ? `Grill ${grill ?? "--"} · WPA_RC ${fmt(snap.audit.wpaRc ?? snap.telemetry.wpaRc)}` : wait}
-        {...(ports.length > 0 ? { tone: down ? ("error" as const) : ("ok" as const) } : {})}
+        {...(ports.length > 0 ? { tone: down ? ("error" as const) : up === ports.length ? ("ok" as const) : ("muted" as const) } : {})}
       />
     </>
   );

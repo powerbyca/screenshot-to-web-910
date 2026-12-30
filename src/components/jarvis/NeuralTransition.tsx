@@ -13,9 +13,10 @@ export function NeuralTransition() {
   useEffect(() => {
     if (!transition) return;
     setUnavailable(false);
+    const currentVideo = video.current;
     const key = (e: KeyboardEvent) => { if (e.key === "Escape" || e.key === "Stop" || e.key === "MediaStop") setUI({ neuralTransition: null }); };
     window.addEventListener("keydown", key);
-    return () => { window.removeEventListener("keydown", key); video.current?.pause(); };
+    return () => { window.removeEventListener("keydown", key); currentVideo?.pause(); };
   }, [transition?.id, setUI]);
   useEffect(() => {
     if (!transition) return;

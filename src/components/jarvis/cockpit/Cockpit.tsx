@@ -90,6 +90,7 @@ function PredatorLayout({ mic }: { mic: Mic }) {
         <div className="w-full">
           <MesaBlock hero />
         </div>
+        <details className="w-full"><summary className="cursor-pointer text-xs text-label">Tarefas, última execução e serviços</summary><div className="mt-2 grid gap-3"><BydCards /></div></details>
         <div className="sticky bottom-3 z-20 w-full max-w-3xl">
           <CommandBar mic={mic} />
         </div>
@@ -105,7 +106,7 @@ function PredatorLayout({ mic }: { mic: Mic }) {
 /** S23 Ultra — pilha vertical com barra inferior fixa para o polegar. */
 function S23Layout({ mic }: { mic: Mic }) {
   return (
-    <div className="mx-auto flex w-full max-w-[430px] flex-1 flex-col gap-3 px-3 pt-3">
+    <div className="mx-auto flex w-full max-w-[430px] flex-1 flex-col gap-3 px-3 pt-3 pb-[calc(6rem+env(safe-area-inset-bottom))]">
       <div className="flex flex-col items-center gap-2">
         <CoreOrb size={150} mic={mic} />
         <StatusRow />
@@ -115,7 +116,7 @@ function S23Layout({ mic }: { mic: Mic }) {
       <KanbanBlock />
       <AuditBlock />
       <FinanceBlock />
-      <div className="sticky bottom-0 z-20 -mx-3 mt-auto border-t border-hairline bg-obsidian/85 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md">
+      <div className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-[430px] border-t border-hairline bg-obsidian/85 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md">
         <CommandBar mic={mic} compact />
       </div>
     </div>
@@ -194,20 +195,17 @@ function CarDrawer() {
   );
 }
 
-/** BYD DiLink giratório — paisagem: núcleo à esquerda + 3 cards lado a lado; retrato: tudo empilhado. */
+/** BYD DiLink: núcleo e comando, sem cartões inferiores, com margem segura. */
 function BydLayout({ mic, landscape, viewportH }: { mic: Mic; landscape: boolean; viewportH: number }) {
   const orbSize = landscape ? Math.max(160, Math.min(280, Math.round(viewportH * 0.4))) : 220;
   return (
-    <div data-byd-orientation={landscape ? "landscape" : "portrait"} className={cn("@container relative mx-auto flex w-full flex-1 flex-col", landscape ? "max-w-[1600px]" : "max-w-[620px]")}>
+    <div data-byd-orientation={landscape ? "landscape" : "portrait"} className={cn("@container relative mx-auto flex w-full flex-1 flex-col pb-[max(2rem,env(safe-area-inset-bottom))]", landscape ? "max-w-[1600px]" : "max-w-[620px]")}>
       <div className={cn("flex flex-1 flex-col items-center justify-center gap-5 px-5 py-5", landscape && "@3xl:flex-row")}>
         <div className={cn("flex min-w-0 flex-col items-center gap-2", landscape && "@3xl:w-[340px] @3xl:shrink-0")}>
           <CoreOrb size={orbSize} mic={mic} />
           <StatusRow />
         </div>
         <div className={cn("grid w-full min-w-0 content-center gap-4", landscape && "@3xl:flex-1")}>
-          <div className={cn("grid gap-3", landscape && "@xl:grid-cols-3")}>
-            <BydCards />
-          </div>
           <CommandBar mic={mic} compact tall />
         </div>
       </div>
@@ -227,8 +225,7 @@ function Focusable({ children }: { children: ReactNode }) {
 /** Smart TV — painel de parede: leitura à distância, cards focáveis por controle. */
 function TvLayout({ mic, viewportW }: { mic: Mic; viewportW: number }) {
   const zoom = Math.min(2.4, Math.max(1, viewportW / 1280));
-  const runActive = useJarvis((s) => s.run.status === "streaming" || s.run.status === "stopping");
-  return (
+    return (
     <div style={{ zoom }} className="grid flex-1 content-start gap-3 p-4 md:grid-cols-3">
       <div className="grid content-start gap-3">
         <div className="glass grid min-w-0 gap-3 rounded-lg p-3">
@@ -236,7 +233,7 @@ function TvLayout({ mic, viewportW }: { mic: Mic; viewportW: number }) {
             <CoreOrb size={110} mic={mic} />
             <div className="flex flex-wrap gap-2">
               <VoiceButton listening={mic.listening} onToggle={mic.listening ? mic.stop : mic.start} tall />
-              <PauseButton onPause={() => void stopRun()} disabled={!runActive} tall />
+              <PauseButton onPause={() => void stopRun()} tall />
             </div>
           </div>
           <StatusRow />

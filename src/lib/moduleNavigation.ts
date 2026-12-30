@@ -1,3 +1,4 @@
+import { silenceSpeech } from "./jarvisBridge";
 import { useJarvis } from "@/store/jarvisStore";
 import { openModule } from "./stage";
 import { findSpace } from "./catalog";
@@ -11,6 +12,7 @@ export function activateModule(id: string, target: "stage" | "dashboard" = "stag
   if (!findSpace(id)) return;
   const s = useJarvis.getState();
   const play = shouldPlayNeural(s.ui.mainModule, id, intent);
+  if (play) silenceSpeech();
   if (id !== "media-cascade" && s.media.selected) s.patchMedia({ paused: true, view: "floating", explaining: false });
   s.setUI({ mainModule: id, mode: target, activeSpace: id, minimized: false,
     neuralTransition: play ? { id: Date.now(), moduleId: id } : null });

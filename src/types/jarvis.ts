@@ -55,7 +55,7 @@ export interface ConnectionState {
 export type PortState = "open" | "closed" | "free";
 
 /** 9 portas vigiadas (ordem de exibição). */
-export const MONITORED_PORTS = [9377, 8642, 20128, 3100, 8643, 5432, 5678, 6379, 3000] as const;
+export const MONITORED_PORTS = [9377, 8642, 20128, 3100, 8643, 8010, 8030, 8020, 4730, 5432, 5678, 6379, 3000] as const;
 export type MonitoredPort = (typeof MONITORED_PORTS)[number];
 
 export interface Telemetry {
@@ -232,7 +232,7 @@ export interface BotMemory {
 }
 
 export interface SecondBrainState {
-  ecosystems: { id: string; name: string; botIds: string[] }[];
+  ecosystems: { id: string; name: string; botIds: string[]; macroBlock?: string }[];
   vigilia: { active: boolean | null; captured: number | null };
   consolidacaoP3: { lastRunAt: number | null; status: string | null };
   gepaMetrics: { gainPct: number | null; promoted: number | null; discarded: number | null };

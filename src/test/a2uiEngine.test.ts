@@ -26,7 +26,7 @@ describe("A2UI 1.0 engine", () => {
     expect(st.order).toEqual([]);
   });
 
-  it("Trava Dona Nauzira: side-effect actions only emit a confirmation", () => {
+  it("Trava de Segurança: side-effect actions only emit a confirmation", () => {
     expect(dispatchAction("s", { name: "publicar" }, "1").kind).toBe("confirmation-required");
     expect(dispatchAction("s", { name: "publicar", sideEffect: true }, "1").kind).toBe("confirmation-required");
     expect(dispatchAction("s", { name: "expandir", sideEffect: false }, "1").kind).toBe("local");

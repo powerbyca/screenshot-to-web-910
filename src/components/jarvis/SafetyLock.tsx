@@ -30,7 +30,7 @@ function ApprovalButtons({ id }: { id: string }) {
  * Barra dedicada que acende sempre que há interrupt pendente.
  * Renderizada dentro do cabeçalho (logo abaixo da telemetria): nunca cobre a barra de comando nem o STOP.
  */
-export function NauziraBar() {
+export function SafetyLock() {
   const approvals = useJarvis((s) => s.governance.approvals);
   const first = approvals[0];
   if (!first) return null;
@@ -42,7 +42,7 @@ export function NauziraBar() {
           <div className="min-w-0">
             <div className="truncate text-[13px] font-semibold text-titanium">{first.title}</div>
             <div className="telemetry truncate text-[10px] text-label">
-              TRAVA DONA NAUZIRA · origem {first.source.toUpperCase()}
+              TRAVA DE SEGURANÇA · origem {first.source.toUpperCase()}
               {approvals.length > 1 ? ` · +${approvals.length - 1} na fila` : ""}
             </div>
           </div>
@@ -61,7 +61,7 @@ export function ApprovalsSheet() {
     <Sheet open={open} onOpenChange={(o) => setUI({ approvalsOpen: o })}>
       <SheetContent className="w-full border-hairline bg-card sm:max-w-md">
         <SheetHeader>
-          <SheetTitle>Trava Dona Nauzira</SheetTitle>
+          <SheetTitle>Trava de Segurança</SheetTitle>
           <SheetDescription>Nenhuma ação com efeito colateral roda sem a sua aprovação.</SheetDescription>
         </SheetHeader>
         <div className="mt-4 grid gap-2 px-4">
@@ -87,5 +87,5 @@ export function ApprovalsSheet() {
 export function requestLocalApproval(title: string, payload?: unknown, source: "local" | "a2ui" = "local") {
   const s = useJarvis.getState();
   s.addApproval({ id: `ap-${Date.now().toString(36)}-${Math.floor(performance.now())}`, title, source, payload, at: Date.now() });
-  toast("Enviado para a Trava Dona Nauzira", { description: title });
+  toast("Enviado para a Trava de Segurança", { description: title });
 }

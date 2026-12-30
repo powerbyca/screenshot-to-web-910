@@ -116,7 +116,7 @@ function Finance() {
           <Metric label="Confirmada nas plataformas" value={money(f.confirmedRevenue)} />
         </Panel>
       </div>
-      <Panel title="Cartões de atalho oficiais · Protocolo Dona Nauzira (Bloco 19)">
+      <Panel title="Cartões de atalho oficiais · Trava de Segurança (Bloco 19)">
         <p className="mb-3 text-[12px] text-label">Abrem o site oficial em nova aba segura. O Meta-OS não faz login nem raspagem bancária.</p>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
           {FINANCE_SHORTCUTS.map((s) => (

@@ -2,10 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { BookMarked, GraduationCap, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { emptySpace, useJarvis } from "@/store/jarvisStore";
-import { sendBridge } from "@/lib/jarvisBridge";
 import { EXPLAINER_PROFESSORS } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
-import { requestLocalApproval } from "../NauziraBar";
+import { requestLocalApproval } from "../SafetyLock";
 import { Awaiting, Panel, Pill } from "../primitives";
 
 const SPACE = "explainer";
@@ -26,8 +25,7 @@ export function ExplainerSpace() {
     }
     const sec = Math.round(v.currentTime * 10) / 10;
     patchSpace(SPACE, { explainerMarks: [...space.explainerMarks, sec] });
-    const sent = sendBridge({ type: "explainer_feedback", episodeId: episode.id, second: sec, professor: prof, action: "regenerate_v2" });
-    toast(`Segundo ${sec}s marcado`, { description: sent ? "Feedback enviado ao agente para gerar v2." : "Ponte offline: marcado só localmente." });
+    requestLocalApproval(`Explainer · regenerar segundo ${sec}s`, { type: "explainer_feedback", episodeId: episode.id, second: sec, professor: prof, action: "regenerate_v2" });
   };
 
   // atalho M: listener único (deps estáveis) lendo sempre a versão atual de `mark`

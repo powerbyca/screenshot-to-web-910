@@ -69,11 +69,9 @@ export function CommandBar({
 }) {
   const [text, setText] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
-  const run = useJarvis((s) => s.run);
   const pendingImage = useJarvis((s) => s.ui.pendingImage);
   const permissionMode = useJarvis((s) => s.ui.permissionMode);
   const setUI = useJarvis((s) => s.setUI);
-  const runActive = run.status === "streaming" || run.status === "stopping";
   const h = tall ? "h-10" : "h-9";
   const iconBtn = cn("flex shrink-0 items-center justify-center rounded-lg border transition-colors", tall ? "size-10" : "size-9");
 
@@ -146,7 +144,7 @@ export function CommandBar({
           <Send className="size-4" strokeWidth={1.75} />
         </button>
         <span className={cn("flex shrink-0", h, !compact && "ml-auto sm:ml-0")}>
-          <PauseButton onPause={() => void stopRun()} disabled={!runActive} {...(tall ? { tall } : {})} />
+          <PauseButton onPause={() => void stopRun()} {...(tall ? { tall } : {})} />
         </span>
       </div>
       {!compact && (

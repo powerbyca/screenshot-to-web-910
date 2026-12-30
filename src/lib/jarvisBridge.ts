@@ -4,7 +4,9 @@
  * - Nunca dispara fetch/WebSocket para 127.0.0.1 sem gesto humano quando a permissão não está `granted`.
  * - Tokens só em memória (sessionStorage opcional). Nada em VITE_*.
  */
-import { getJarvis, newId } from "@/store/jarvisStore";
+import { getJarvis, newId, useJarvis } from "@/store/jarvisStore";
+import { parseBrainCategories } from "@/lib/catalog";
+import { parseCockpitSnapshot } from "@/lib/snapshot";
 import { parseEnvelope } from "@/lib/a2uiEngine";
 import { normalizeAgent } from "@/lib/fleet";
 import { EYE_LAYERS, parseEyePoints, parseMediaVideos } from "@/lib/mediaContract";
@@ -296,7 +298,7 @@ export function disconnect(): void {
   closeBridgeSocket();
   const s = getJarvis();
   s.setConnection({ status: "offline", capabilities: null, healthStatus: null, healthChecks: [], wsConnected: false });
-  s.resetLiveData();
+  clearDisconnectedData();
 }
 
 /** Na carga: só reconecta automático se a permissão LNA já estiver concedida. */
@@ -315,6 +317,7 @@ export async function refreshBridgeSnapshot(): Promise<void> {
   try {
     const snap = await getJson(`${bridge}/v1/snapshot`);
     if (isRec(snap)) {
+      ingestBridgeEvent({ type: "cockpit_snapshot", data: snap });
       for (const [type, data] of Object.entries(snap)) ingestBridgeEvent({ type, data });
     }
   } catch {
@@ -340,7 +343,7 @@ export function openBridgeSocket(): void {
     diag(connection.urls.bridge, "network", "WebSocket da Jarvis OS Bridge não abriu.");
     return;
   }
-  socket.onopen = () => getJarvis().setConnection({ wsConnected: true });
+  socket.onopen = () => getJarvis().setConnection({ wsConnected: true, status: getJarvis().connection.healthStatus && okStatus(getJarvis().connection.healthStatus) ? "connected" : "degraded" });
   socket.onmessage = (ev) => {
     try {
       ingestBridgeEvent(JSON.parse(String(ev.data)));
@@ -349,10 +352,8 @@ export function openBridgeSocket(): void {
     }
   };
   socket.onclose = () => {
-    getJarvis().setConnection({ wsConnected: false });
-    getJarvis().patchMedia({ results: [], status: "waiting", paused: true });
-    getJarvis().patchEye({ points: { routes: [], flights: [], ships: [], cameras: [] } });
     const st = getJarvis().connection.status;
+    clearDisconnectedData();
     if (st === "connected" || st === "degraded") {
       reconnectTimer = setTimeout(openBridgeSocket, 4000);
     }
@@ -434,7 +435,15 @@ export function ingestBridgeEvent(evt: unknown): void {
   const type = typeof evt["type"] === "string" ? evt["type"] : "";
   const data = evt["data"] ?? evt;
   const s = getJarvis();
+  if (isRec(data) && data["mock_data"] === true) return;
   switch (type) {
+    case "snapshot":
+    case "cockpit_snapshot":
+    case "cockpit_live_snapshot": {
+      const parsed = parseCockpitSnapshot(data);
+      if (parsed.ok) s.setSnapshot(parsed.snapshot, "Ponte Predator");
+      break;
+    }
     case "media_results":
       if (isRec(data) && data["mock_data"] !== true && data["requestId"] === s.media.requestId) {
         s.patchMedia({ results: parseMediaVideos(data["results"]), status: "ready", error: null });
@@ -443,6 +452,7 @@ export function ingestBridgeEvent(evt: unknown): void {
     case "media_explanation":
       if (isRec(data) && data["mock_data"] !== true && data["requestId"] === s.media.explanationRequestId && data["videoId"] === s.media.selected?.id && typeof data["text"] === "string") {
         s.patchMedia({ explanation: data["text"] });
+        void speak(data["text"]).catch(reportSpeechFailure);
       }
       break;
     case "eye_data":
@@ -569,7 +579,7 @@ export function ingestBridgeEvent(evt: unknown): void {
       break;
     case "second_brain":
     case "secondBrain":
-      if (isRec(data)) s.patchSecondBrain(data as Partial<import("@/types/jarvis").SecondBrainState>);
+      if (isRec(data)) s.patchSecondBrain({ ...data as Partial<import("@/types/jarvis").SecondBrainState>, ...(("categories" in data || "ecosystems" in data || "macroBlocks" in data) ? { ecosystems: parseBrainCategories(data) } : {}) });
       break;
     case "governance":
       if (isRec(data)) s.patchGovernance(data as Partial<import("@/types/jarvis").GovernanceState>);
@@ -693,6 +703,8 @@ export function handleRunEvent(type: string, data: Record<string, unknown>): voi
           ...(typeof intr["id"] === "string" ? { interruptId: intr["id"] } : {}),
         });
       } else {
+        const answer = s.run.transcript.find((m) => m.id === assistantMsgId)?.text;
+        if (answer && s.run.status !== "stopping" && s.run.status !== "cancelled") void speak(answer).catch(reportSpeechFailure);
         s.setRun({
           status: s.run.status === "stopping" ? "cancelled" : "finished",
           toolProgress: null,
@@ -715,6 +727,8 @@ export function handleRunEvent(type: string, data: Record<string, unknown>): voi
       const budget = data["iteration_budget_exhausted"] === true;
       const reason = budget ? `${fr} (iteration_budget_exhausted)` : fr;
       const status = fr === "cancelled" ? "cancelled" : fr === "error" ? "error" : "finished";
+      const answer = s.run.transcript.find((m) => m.id === assistantMsgId)?.text;
+      if (answer && status === "finished" && s.run.status !== "stopping" && s.run.status !== "cancelled") void speak(answer).catch(reportSpeechFailure);
       s.setRun({ finishReason: reason, status, toolProgress: null, lastFinishedAt: Date.now() });
       assistantMsgId = null;
     }
@@ -727,8 +741,10 @@ export async function startRun(input: string, image?: string | null): Promise<vo
     s.setRun({ status: "error", lastError: "Ponte local offline — conecte ao Predator antes de enviar." });
     return;
   }
+  silenceSpeech();
+  runAbort?.abort();
   s.pushMessage("user", input, image ?? undefined);
-  s.setRun({ status: "streaming", reasoning: "", toolProgress: null, finishReason: null, lastError: null });
+  s.setRun({ runId: null, status: "streaming", reasoning: "", toolProgress: null, finishReason: null, lastError: null });
   assistantMsgId = null;
   runAbort = new AbortController();
   const content: unknown[] = [{ type: "text", text: input }];
@@ -774,7 +790,11 @@ async function attachRunEvents(runId: string): Promise<void> {
 
 /** STOP: endpoint oficial; reflete stopping → cancelled sem esconder worker ativo. */
 export async function stopRun(): Promise<void> {
+  silenceSpeech();
+  if (typeof window !== "undefined") window.dispatchEvent(new Event("jarvis-stop-audio"));
+  getJarvis().setUI({ neuralTransition: null });
   const s = getJarvis();
+  if (s.run.status !== "streaming" && s.run.status !== "stopping" && s.run.status !== "interrupt") return;
   const runId = s.run.runId;
   s.setRun({ status: "stopping" });
   if (!runId) {
@@ -807,7 +827,7 @@ export async function stopRun(): Promise<void> {
   }, 8000);
 }
 
-/** Trava Dona Nauzira: APROVAR / VETAR → AG-UI Resume. */
+/** Trava de Segurança: APROVAR / VETAR → AG-UI Resume. */
 export async function resolveApproval(id: string, decision: "approve" | "veto"): Promise<string | null> {
   const s = getJarvis();
   const ap = s.governance.approvals.find((a) => a.id === id);
@@ -836,7 +856,6 @@ export async function resolveApproval(id: string, decision: "approve" | "veto"):
       s.removeApproval(id);
       return "Interrupção sem run_id associado.";
     }
-    s.removeApproval(id);
     s.setRun({ status: "streaming" });
     runAbort = new AbortController();
     const res = await bridgeFetch(`${s.connection.urls.gateway}/v1/runs/${encodeURIComponent(runId)}/resume`, {
@@ -845,6 +864,7 @@ export async function resolveApproval(id: string, decision: "approve" | "veto"):
       body: JSON.stringify({ interruptId: ap.interruptId ?? id, decision: decision === "approve" ? "approved" : "rejected" }),
       signal: runAbort.signal,
     });
+    s.removeApproval(id);
     if ((res.headers.get("content-type") ?? "").includes("text/event-stream")) {
       await consumeSSE(res);
     } else {
@@ -888,33 +908,72 @@ export async function transcribe(blob: Blob): Promise<{ text: string; filtered: 
 }
 
 let activeSpeech: HTMLAudioElement | null = null;
+let activeSpeechUrl: string | null = null;
+let speechAbort: AbortController | null = null;
+let cancelSpeechWait: (() => void) | null = null;
 let speechGeneration = 0;
+function reportSpeechFailure(error: unknown) {
+  if (error instanceof Error && error.name === "AbortError") return;
+  diag(getJarvis().connection.urls.audio, "network", "Resposta recebida, mas a voz não pôde ser reproduzida. Verifique a Audio API e a permissão de áudio.");
+}
 export function silenceSpeech() {
   speechGeneration++;
+  speechAbort?.abort();
+  speechAbort = null;
+  cancelSpeechWait?.();
+  cancelSpeechWait = null;
   activeSpeech?.pause();
   activeSpeech = null;
+  if (activeSpeechUrl) URL.revokeObjectURL(activeSpeechUrl);
+  activeSpeechUrl = null;
   if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
 }
+/** Shared audio gate: never speak over the neural slot or an active microphone. */
+async function waitForSpeechSlot(generation: number): Promise<boolean> {
+  if (!getJarvis().ui.neuralTransition) return generation === speechGeneration;
+  return new Promise((resolve) => {
+    const unsubscribe = useJarvis.subscribe((state) => {
+      if (!state.ui.neuralTransition) finish(generation === speechGeneration);
+    });
+    const finish = (allowed: boolean) => { unsubscribe(); cancelSpeechWait = null; resolve(allowed); };
+    cancelSpeechWait = () => finish(false);
+  });
+}
 export async function speak(text: string): Promise<void> {
-  if (getJarvis().media.quiet) return;
+  silenceSpeech();
   const generation = speechGeneration;
+  if (!text.trim() || getJarvis().media.quiet || getJarvis().ui.listening || getJarvis().connection.status === "offline") return;
+  if (!await waitForSpeechSlot(generation) || generation !== speechGeneration) return;
   const { connection } = getJarvis();
+  speechAbort = new AbortController();
   const res = await bridgeFetch(
     `${connection.urls.audio}/v1/audio/speech`,
     {
-      method: "POST",
+      method: "POST", signal: speechAbort.signal,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ input: text, voice: "default", response_format: "mp3" }),
     },
     connection.audioApiKey ?? connection.bearerToken,
   );
   const blob = await res.blob();
-  if (getJarvis().media.quiet || generation !== speechGeneration) return;
+  if (generation !== speechGeneration || getJarvis().media.quiet || getJarvis().ui.listening) return;
+  if (!await waitForSpeechSlot(generation) || generation !== speechGeneration) return;
   const url = URL.createObjectURL(blob);
   const audio = new Audio(url);
+  activeSpeechUrl = url;
   activeSpeech = audio;
-  audio.onended = () => URL.revokeObjectURL(url);
-  await audio.play();
+  const release = () => { URL.revokeObjectURL(url); if (activeSpeech === audio) { activeSpeech = null; activeSpeechUrl = null; } };
+  audio.onended = release;
+  audio.onerror = release;
+  try { await audio.play(); } catch (error) { release(); throw error; }
+}
+export function clearDisconnectedData() {
+  silenceSpeech();
+  runAbort?.abort();
+  assistantMsgId = null;
+  const s = getJarvis();
+  s.setConnection({ wsConnected: false, status: "offline", capabilities: null, healthStatus: null, healthChecks: [] });
+  s.resetLiveData();
 }
 
 /* ---------------- Bot (Sala 1:1) ---------------- */

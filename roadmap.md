@@ -1,8 +1,11 @@
-# Etapa 2 — Vídeos, Olho de Deus e slots oficiais
+# Etapa 3 — Saneamento e alinhamento local
 
-- [x] Vídeos incorporáveis da ponte, seleção, cinema, interlocução e janela interna.
-- [x] Globo existente integrado ao palco/BYD, quatro camadas reais desligadas.
-- [x] Slots oficiais, tarja removida e regra de não disparo.
-- [x] Testes, navegador, documentação dos contratos e ledger.
-- [ ] Receber os dois MP4 oficiais do dono e verificar reprodução/voz original.
-- [ ] Validar o contrato com a ponte real de mídia/Olho de Deus no Predator (depende do serviço local).
+- [x] Trava de Segurança manual e expurgo do nome antigo.
+- [x] Controles cobre/ouro, BYD sem cartões e S23 com comando fixo.
+- [x] Limpeza do microfone, interrupção e fala real sem sobreposição.
+- [x] Snapshots da ponte, limpeza de dados, ações A2UI e saúde honesta.
+- [x] Categorias/macro-blocos dinâmicos, catálogo expurgado e erros PT-BR.
+- [x] Testes, navegador, documentação e ledger.
+- [ ] Receber a lista oficial das 16 categorias e sua distribuição nos 4 macro-blocos (aguarda o dono).
+- [ ] Receber os dois MP4 oficiais e verificar áudio original (aguarda arquivos do dono).
+- [ ] Validar serviços e contratos com Predator real, timbre do Jarvis, microfone, BYD/S23 físicos (aguarda ambiente local).

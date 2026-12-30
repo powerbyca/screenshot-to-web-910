@@ -2,7 +2,7 @@
  * Motor A2UI 1.0 nativo (TypeScript puro, zero dependência experimental).
  * Envelopes: createSurface · updateComponents · updateDataModel · deleteSurface.
  * Bindings: v1.0 `{"@path": "/x"}` / `{"@call": {name, args}}` e v0.9 `{"path": "/x"}`.
- * Trava Dona Nauzira: ação com efeito colateral só emite evento de confirmação.
+ * Trava de Segurança: ação com efeito colateral só emite evento de confirmação.
  */
 
 export type JsonValue = string | number | boolean | null | JsonValue[] | { [k: string]: JsonValue };
@@ -266,7 +266,7 @@ export function applyEnvelope(state: A2UIState, env: A2UIEnvelope, now: number):
   return { surfaces, order };
 }
 
-/* ---------------- Ações + Trava Dona Nauzira ---------------- */
+/* ---------------- Ações + Trava de Segurança ---------------- */
 
 export interface A2UIAction {
   name: string;
@@ -294,7 +294,7 @@ export function parseAction(v: unknown): A2UIAction | null {
 
 /**
  * Nunca executa silenciosamente: qualquer ação sem `sideEffect: false`
- * vira pedido de aprovação para a Trava Dona Nauzira.
+ * vira pedido de aprovação para a Trava de Segurança.
  */
 export function dispatchAction(surfaceId: string, action: A2UIAction, id: string): ActionOutcome {
   if (action.sideEffect === false) {

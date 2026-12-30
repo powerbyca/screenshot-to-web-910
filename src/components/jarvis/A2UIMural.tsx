@@ -4,7 +4,9 @@ import { File, Folder } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useJarvis } from "@/store/jarvisStore";
 import { dispatchAction, parseAction, resolveProps, type A2UIComponent, type A2UISurface } from "@/lib/a2uiEngine";
-import { requestLocalApproval } from "./NauziraBar";
+import { sendBridge } from "@/lib/jarvisBridge";
+import { toast } from "sonner";
+import { requestLocalApproval } from "./SafetyLock";
 import { Awaiting } from "./primitives";
 
 const SatelliteGlobe = lazy(() => import("./SatelliteGlobe"));
@@ -75,7 +77,7 @@ function InsightCardsSurface({ p }: { p: Props }) {
 }
 
 function ChartSurface({ p }: { p: Props }) {
-  const data = arr(p["data"]).map((d) => ({ x: str(d["x"]), y: typeof d["y"] === "number" ? d["y"] : 0 }));
+  const data = arr(p["data"]).map((d) => ({ x: str(d["x"]), y: typeof d["y"] === "number" && Number.isFinite(d["y"]) ? d["y"] : null }));
   if (data.length === 0) return <Awaiting>Sem série recebida</Awaiting>;
   const Chart = p["kind"] === "bar" ? BarChart : LineChart;
   return (
@@ -139,6 +141,7 @@ function ComponentView({ comp, surface }: { comp: A2UIComponent; surface: A2UISu
               onClick={() => {
                 const out = dispatchAction(surface.surfaceId, a, `${surface.surfaceId}:${a.name}`);
                 if (out.kind === "confirmation-required") requestLocalApproval(out.approval.title, { surfaceId: surface.surfaceId, action: a }, "a2ui");
+                else if (!sendBridge({ type: "action", surfaceId: surface.surfaceId, action: { name: out.name, context: out.context, sideEffect: false } })) toast("Ponte offline: ação não executada");
               }}
               className="rounded border border-amber/50 px-3 py-1.5 text-[12px] text-gold hover:bg-amber/10"
             >

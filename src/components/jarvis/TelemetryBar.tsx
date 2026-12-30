@@ -5,7 +5,7 @@ import { PORT_NAMES } from "@/lib/catalog";
 import { portTone, verdictTone, type Tone } from "@/lib/snapshot";
 import { cn } from "@/lib/utils";
 import { fmt, OfflineSeal, Pill } from "./primitives";
-import { NauziraBar } from "./NauziraBar";
+import { SafetyLock } from "./SafetyLock";
 import { SnapshotLoader } from "./cockpit/Controls";
 
 function Cell({ label, value, tone }: { label: string; value: string; tone?: Tone | undefined }) {
@@ -131,11 +131,11 @@ export function TelemetryBar() {
                 "inline-flex items-center gap-1 rounded border px-2 py-1.5 text-[11px] font-semibold",
                 approvals > 0 ? "border-carmine/60 bg-carmine/15 text-carmine" : "border-hairline text-label hover:text-titanium",
               )}
-              title="Trava Dona Nauzira"
-              aria-label={`Trava Dona Nauzira: ${approvals} pendentes`}
+              title="Trava de Segurança"
+              aria-label={`Trava de Segurança: ${approvals} pendentes`}
             >
               <ShieldAlert className="size-3.5" />
-              <span className="hidden md:inline">Trava Dona Nauzira</span>
+              <span className="hidden md:inline">Trava de Segurança</span>
               <span className="telemetry">{approvals}</span>
             </button>
           </div>
@@ -211,7 +211,7 @@ export function TelemetryBar() {
           )}
         </div>
       </div>
-      <NauziraBar />
+      <SafetyLock />
     </header>
   );
 }

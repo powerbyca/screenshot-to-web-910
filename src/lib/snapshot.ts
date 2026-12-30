@@ -116,7 +116,7 @@ function parseGrill(root: unknown): string | null {
   const g = find(root, ["grill", "veredito_grill", "grill_v2"], rec) ?? root;
   const pass = find(g, ["grill_pass", "pass", "passed"], num);
   const total = find(g, ["grill_total", "total", "checks"], num);
-  if (pass === null || total === null) return null;
+  if (pass === null || total === null || total <= 0) return null;
   return `${pass}/${total} ${pass === total ? "PASS" : "FAIL"}`;
 }
 
@@ -264,19 +264,19 @@ export type Tone = "ok" | "error" | "amber" | "muted";
 /** Esmeralda só para estado provado; scale_to_zero é espera saudável (âmbar). */
 export function portTone(status: string | null): Tone {
   if (!status) return "muted";
-  const s = status.toLowerCase();
+  const s = status.trim().toLowerCase();
   if (/closed|down|offline|error|fail|dead/.test(s)) return "error";
   if (/scale_to_zero|standby|idle|parked|sleep/.test(s)) return "amber";
-  if (/open|online|up|listen|running|ok|ativ|free/.test(s)) return "ok";
+  if (/^(open|online|up|listening|running|ok|active|ativo|ativa)$/.test(s)) return "ok";
   return "muted";
 }
 
 export function verdictTone(verdict: string | null): Tone {
   if (!verdict) return "muted";
-  const m = /(\d+)\s*\/\s*(\d+)/.exec(verdict);
-  if (m) return m[1] === m[2] ? "ok" : "error";
-  if (/fail/i.test(verdict)) return "error";
-  return /pass/i.test(verdict) ? "ok" : "muted";
+  if (/fail|offline|error|not\s+(?:pass|ok)/i.test(verdict)) return "error";
+  const m = /^\s*(\d+)\s*\/\s*(\d+)(?:\s+PASS)?\s*$/i.exec(verdict);
+  if (m) return Number(m[2]) > 0 && Number(m[1]) === Number(m[2]) ? "ok" : "error";
+  return /^\s*(?:PASS(?:_[A-Z0-9_]+)?|OK)\s*$/i.test(verdict) ? "ok" : "muted";
 }
 
 /** `null` → `--`; zero real → `R$ 0,00`. */

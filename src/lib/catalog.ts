@@ -195,6 +195,10 @@ export const PORT_NAMES: Record<number, string> = {
   20128: "OmniRoute",
   3100: "HUD",
   8643: "Áudio",
+  8010: "Voz :8010",
+  8030: "Voz :8030",
+  8020: "Voz :8020",
+  4730: "Voz :4730",
   5432: "Postgres",
   5678: "n8n",
   6379: "Redis",
@@ -241,11 +245,9 @@ export const STUDIO_AUDITORS = [
 export const PIPELINE_STAGES = ["Entrada", "Cérebro", "Execução", "Auditoria", "Entrega Pronta"];
 
 export const VIDEO_BOTS = [
-  "Bot Audio Fishspeech",
   "Bot Audio Voicestudio",
   "Bot Flow Veo",
   "Bot Video Ffmpeg",
-  "Bot Moneyprinterturbo",
   "Bot Openmotion",
   "Bot Openshorts Mcp",
 ];
@@ -324,7 +326,7 @@ export const BIBLE_BLOCK_TITLES: Record<string, string> = {
   "16": "B2B Regional Remoto",
   "17": "Mídia, Canais Dark, Flow & Explainer (Motor E)",
   "18": "Site Power by CA, Micro-SaaS & Catálogo B2B",
-  "19": "Painel Financeiro & Protocolo Dona Nauzira",
+  "19": "Painel Financeiro & Trava de Segurança",
   "20": "Hard Caps, Memória & Módulo OmniLife",
   "21": "Engenharia Reversa (6 Pilares)",
   "22": "REV-01/02 & SRE por Baseline Dourado",
@@ -342,3 +344,22 @@ export const BIBLE_BLOCK_TITLES: Record<string, string> = {
   "34": "Gestão por Exceção vs. Dossiê",
   "35": "RMM Global Ilimitado & Mini-Jarvis",
 };
+
+/** Official category names and grouping come from the Predator, never invented here. */
+export function parseBrainCategories(raw: unknown): import("@/types/jarvis").SecondBrainState["ecosystems"] {
+  const record = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+  const out: import("@/types/jarvis").SecondBrainState["ecosystems"] = [];
+  const add = (items: unknown, macroBlock?: string) => {
+    if (!Array.isArray(items)) return;
+    for (const item of items) {
+      if (!record(item) || item["mock_data"] === true || typeof item["id"] !== "string" || typeof item["name"] !== "string") continue;
+      const group = typeof item["macroBlock"] === "string" ? item["macroBlock"] : macroBlock;
+      out.push({ id: item["id"], name: item["name"], botIds: Array.isArray(item["botIds"]) ? item["botIds"].filter((id): id is string => typeof id === "string") : [], ...(group ? { macroBlock: group } : {}) });
+    }
+  };
+  if (!record(raw) || raw["mock_data"] === true) return out;
+  if (Array.isArray(raw["macroBlocks"])) {
+    for (const block of raw["macroBlocks"]) if (record(block) && block["mock_data"] !== true) add(block["categories"], typeof block["name"] === "string" ? block["name"] : undefined);
+  } else add(raw["categories"] ?? raw["ecosystems"]);
+  return out;
+}

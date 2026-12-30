@@ -2,7 +2,7 @@ import { Download, Power, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { emptySpace, useJarvis } from "@/store/jarvisStore";
 import { COLAB_BOTS } from "@/lib/catalog";
-import { requestLocalApproval } from "../NauziraBar";
+import { requestLocalApproval } from "../SafetyLock";
 import { Awaiting, fmt, Panel, Pill, StatusDot } from "../primitives";
 import { ActivityFeed } from "./StudioSpace";
 

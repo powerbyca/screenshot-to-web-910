@@ -5,7 +5,7 @@ Ordem obrigatória: M1 → M2 → M3 → M4 → M5 → M6. Cada marco só fecha 
 | Marco | Escopo | Status |
 | --- | --- | --- |
 | M1 | Contrato `JarvisOSState`, store Zustand, engine A2UI 1.0 nativa, bridge real (`:8642`/`:8643`/`:8650`/`:20128`), `AGENTS.md`, ledger | [CONCLUÍDO] |
-| M2 | Ignição vetorial 60fps + prévia Mini-Jarvis, Palco Fluido + Orbe, Mural A2UI (6 componentes), Barra de Comando (voz/CAM/modelo/STOP), faixa "à prova de foto", Trava Dona Nauzira, shell + Dock 4 grupos | [CONCLUÍDO] |
+| M2 | Ignição vetorial 60fps + prévia Mini-Jarvis, Palco Fluido + Orbe, Mural A2UI (6 componentes), Barra de Comando (voz/CAM/modelo/STOP), faixa "à prova de foto", Trava de Segurança, shell + Dock 4 grupos | [CONCLUÍDO] |
 | M3 | Espaços dedicados: Visor ao Vivo multi-cursor (CDP/WebRTC WHEP), Assumir Toque, Estúdio Home Office, Vídeo Dark & Google Flow + Anti-COPPA, Explainer Studio (tecla M), Colab PRO, E-books, Antes/Depois, salas operacionais | [CONCLUÍDO] |
 | M4 | Mesa Diretora `@xyflow/react` (4 anéis + anel de auditores, handoffs, duplicidades, saúde PASS/FAIL) | [CONCLUÍDO] |
 | M5 | Segundo Cérebro (zoom semântico, ciclo Vigília→P3→GEPA→Contradições) + Sala 1:1 (4 abas) | [CONCLUÍDO] |
@@ -14,19 +14,19 @@ Ordem obrigatória: M1 → M2 → M3 → M4 → M5 → M6. Cada marco só fecha 
 
 ## Arquivos por marco
 - **M1:** `src/types/jarvis.ts`, `src/store/jarvisStore.ts`, `src/lib/a2uiEngine.ts`, `src/lib/jarvisBridge.ts`, `src/lib/fleet.ts`, `src/lib/catalog.ts`, `AGENTS.md`, testes `src/test/a2uiEngine.test.ts`, `src/test/fleet.test.ts`
-- **M2:** `src/components/jarvis/{MetaOS,BootSplash,Orb,FluidStage,CommandBar,A2UIMural,TelemetryBar,ConnectionModal,NauziraBar,Dashboard,useMic,primitives}.tsx`, `src/routes/index.tsx`, `src/styles.css`
+- **M2:** `src/components/jarvis/{MetaOS,BootSplash,Orb,FluidStage,CommandBar,A2UIMural,TelemetryBar,ConnectionModal,SafetyLock,Dashboard,useMic,primitives}.tsx`, `src/routes/index.tsx`, `src/styles.css`
 - **M3:** `src/components/jarvis/spaces/{LiveViewer,StudioSpace,VideoFlowSpace,ExplainerSpace,MediaSpaces,OpsSpace}.tsx`
 - **M4:** `src/components/jarvis/MesaDiretora.tsx`
 - **M5:** `src/components/jarvis/{SecondBrain,BotRoom}.tsx`
 - **M6:** `src/components/jarvis/{SatelliteGlobe,BibleView,AutomotiveMode}.tsx`, `src/lib/nominatim.ts`, `LOCAL_DEPLOY.md`
-- **L1:** `src/components/jarvis/{hudCore.ts,Orb,BootSplash,TelemetryBar,NauziraBar,ConnectionModal,SatelliteGlobe,MesaDiretora,SecondBrain,BibleView}.tsx`, `spaces/{LiveViewer,VideoFlowSpace,ExplainerSpace,MediaSpaces}.tsx`, `src/lib/{bootAudio,nominatim,catalog}.ts`, `src/types/globals.d.ts`, `vite.config.ts`, teste `src/test/nominatim.test.ts`
+- **L1:** `src/components/jarvis/{hudCore.ts,Orb,BootSplash,TelemetryBar,SafetyLock,ConnectionModal,SatelliteGlobe,MesaDiretora,SecondBrain,BibleView}.tsx`, `spaces/{LiveViewer,VideoFlowSpace,ExplainerSpace,MediaSpaces}.tsx`, `src/lib/{bootAudio,nominatim,catalog}.ts`, `src/types/globals.d.ts`, `vite.config.ts`, teste `src/test/nominatim.test.ts`
 
 ## Rodada de lapidação L1 — o que mudou
 - **Orbe:** Canvas 60fps (`hudCore.ts`), engrenagens/anéis em sentidos opostos, centro sem texto. OFFLINE contido · STANDBY respira · LISTENING reage ao `AnalyserNode` real · REASONING/EXECUTING aceleram com pulsos Esmeralda · STOPPING/INTERRUPT em Carmim.
 - **Abertura (~4,5 s):** clarão + flare → disco HUD com `POWER BY CA` → túnel → voo pelo plexo com os 4 nós reais → recolhe no Orbe limpo. Clique/ESC pula; recarga da sessão pula; botão "Reproduzir Abertura" na faixa superior toca com som.
 - **Slot de vídeo:** `public/intro-powerbyca.mp4` é detectado **em build** (`__INTRO_MP4__`); presente → toca com fade de imagem e volume nos últimos 600 ms; ausente → abertura vetorial, sem requisição nem 404.
 - **Globo:** fonte Esri `maxzoom 17` + mapa `maxZoom 20` (overzoom, sem tile cinza); CEP de 8 dígitos consulta BrasilAPI v2 (ViaCEP se ela estiver fora do ar) e o Nominatim só geocodifica o endereço oficial quando faltam coordenadas; clique reverso rotula `CEP aproximado (OSM)`; rótulos `name:pt` e zoom orbital limpo.
-- **Bugs:** xyflow: a versão instalada (`@xyflow/react` 13) não tem `colorMode`; a prop oficial dela é `forceColorMode="dark"` (mantida) e o minimapa recebeu fundo escuro explícito; Trava Dona Nauzira ancorada sob a telemetria; WHEP com `targetAddressSpace`; STOP ativo em `streaming`/`stopping`; cursores expiram em 15 s (visor e timeline); atalho `M` estável e bloqueado com diálogo aberto; células `Tokens`/`Duplicidades`; `BAIXAR` desabilitado sem `url`.
+- **Bugs:** xyflow: a versão instalada (`@xyflow/react` 13) não tem `colorMode`; a prop oficial dela é `forceColorMode="dark"` (mantida) e o minimapa recebeu fundo escuro explícito; Trava de Segurança ancorada sob a telemetria; WHEP com `targetAddressSpace`; STOP ativo em `streaming`/`stopping`; cursores expiram em 15 s (visor e timeline); atalho `M` estável e bloqueado com diálogo aberto; células `Tokens`/`Duplicidades`; `BAIXAR` desabilitado sem `url`.
 - **Zero Mock / sem nuvem:** nenhum dado fictício adicionado (títulos são estrutura; status segue `--`/`aguardando ponte`); Lovable Cloud/Supabase não ativados.
 
 ## Contratos assumidos da ponte (ajustar no Predator se divergirem)
@@ -78,3 +78,13 @@ Ordem obrigatória: M1 → M2 → M3 → M4 → M5 → M6. Cada marco só fecha 
 - Abertura sem tarja de opacidade 0.82. Slots oficiais detectados em build em `public/media/`; Motor Neural somente via abertura/troca de módulo principal diferente. Busca/seleção/conversa/minimização não disparam o slot. Sem arquivo, expansão radial 1,5s; Pular/ESC/STOP.
 - Testes: 42 testes passaram. Playwright 1280×1800 e 390×844: offline honesto, quatro seletores desligados, Globo real renderizado, ausência de requisições dos MP4 ausentes, regra de não disparo, Pular/ESC/STOP, acesso BYD Navegação, player de mídia direta com gravação de teste isolada em `/tmp` e ponte WebSocket interceptada (resultados/explicação/ordinal/cinema/arraste/nova busca). Nenhuma fixture adicionada ao app. Sem erros de console/TypeScript; nenhuma falha DOM no último teste.
 - Pendente do dono: enviar os dois MP4 oficiais para verificar reprodução e voz original. Pendente de ambiente: contrato da ponte de mídia/Olho de Deus no Predator, vídeo YouTube real, microfone e BYD físico. Contrato esperado documentado em LOCAL_DEPLOY.md. Etapa 3 não incluída.
+
+
+## Etapa 3 de 3 — Saneamento, BYD, S23 e voz (30/12/2026)
+- SafetyLock substitui integralmente o nome antigo na interface, arquivos, imports e documentação. Regeneração via M exige aprovação manual; nenhum gatilho GPS/velocidade/movimento.
+- Voz e Pausar/STOP usam obsidiana translúcida, cobre/ouro; BYD sem cartões inferiores e com margem segura; Desktop mostra os cartões sob demanda; S23 usa barra fixed com safe-area e espaço reservado.
+- `useMic` protege sessões pendentes e libera recorder/tracks/AudioContext ao desmontar; STOP/ESC descartam gravação parcial e interrompem fala. Respostas reais e explicações conectadas a speak; exclusividade de voz, cancelamento da fila e espera do Motor Neural.
+- Snapshots HTTP/WebSocket alimentam setSnapshot; desconexão limpa dados antigos e correlações; A2UI sideEffect:false encaminhado sem descarte. Portas de voz adicionadas; desconhecido/free/0 de 0 não são prova de saúde verde.
+- Segundo Cérebro sem limite de sete módulos, aceita categorias e macro-blocos dinâmicos; catálogo de vídeo expurgado. Nenhum nome ou agrupamento oficial inventado. Sem estrutura recebida, `--` e espera da ponte. 404 e páginas de erro em PT-BR/obsidiana.
+- Verificação: 52 testes automatizados; navegador 1280×1800 e 390×844 com HTTP/WebSocket isolados confirmou snapshot atualizado, limpeza onclose, cartões recolhidos/ausentes no BYD, acesso ao Globo, comando S23 fixo e 404 em português. Sem erros do app/console/SSR e sem problemas DOM reportados; 404 deliberado retorna 404 como esperado.
+- Pendências externas: lista oficial das 16 categorias/4 macro-blocos; dois MP4 oficiais; validação com Predator e Audio API real, timbre masculino, microfone e BYD/S23 físicos. Nenhuma fixture adicionada ao aplicativo. Etapas 1–2 preservadas.

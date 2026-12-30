@@ -1,9 +1,9 @@
 import { useCallback, useEffect } from "react";
 import { useJarvis } from "@/store/jarvisStore";
-import { autoConnectIfGranted, loadPersistedConfig } from "@/lib/jarvisBridge";
+import { autoConnectIfGranted, loadPersistedConfig, silenceSpeech, stopRun } from "@/lib/jarvisBridge";
 import { TelemetryBar } from "./TelemetryBar";
 import { ConnectionModal } from "./ConnectionModal";
-import { ApprovalsSheet } from "./NauziraBar";
+import { ApprovalsSheet } from "./SafetyLock";
 import { FluidStage } from "./FluidStage";
 import { Dashboard } from "./Dashboard";
 import { Cockpit } from "./cockpit/Cockpit";
@@ -30,6 +30,15 @@ export function MetaOS() {
     if (window.innerWidth < 768) setUI({ profile: "s23" });
     void autoConnectIfGranted();
   }, [setUI]);
+
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" && e.key !== "Stop" && e.key !== "MediaStop") return;
+      void stopRun();
+    };
+    window.addEventListener("keydown", key);
+    return () => { window.removeEventListener("keydown", key); silenceSpeech(); };
+  }, []);
 
   const finishBoot = useCallback(() => {
     sessionStorage.setItem(BOOT_KEY, "1");
