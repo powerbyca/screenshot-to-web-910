@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 import { Boxes, HeartPulse, ListTodo, PackageCheck, ShieldCheck, Wallet } from "lucide-react";
 import { useJarvis } from "@/store/jarvisStore";
 import type { SnapshotBlockId } from "@/types/jarvis";
-import { DELIVERIES_PATH, QUOTA_PLANS, QUOTA_RENEWAL_DAY } from "@/lib/catalog";
-import { formatBRL, portTone, renewalStatus, verdictTone, type Tone } from "@/lib/snapshot";
+import { DELIVERIES_PATH, QUOTA_PLANS } from "@/lib/catalog";
+import { formatBRL, portTone, verdictTone, type Tone } from "@/lib/snapshot";
 import { cn } from "@/lib/utils";
 import { Awaiting, fmt, Metric, Panel, Pill } from "../primitives";
 
@@ -182,7 +182,6 @@ export function AuditBlock() {
 export function FinanceBlock() {
   const snap = useSnap();
   const f = snap?.present.finance ? snap.finance : null;
-  const renewal = renewalStatus(new Date());
   return (
     <Panel title="B5 · Financeiro Real & Cotas" icon={<Wallet className="size-3.5" />}>
       <div className="grid gap-3">
@@ -196,12 +195,7 @@ export function FinanceBlock() {
           </div>
         )}
         <div className="rounded border border-hairline p-2">
-          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-            <div className="truncate text-[10px] tracking-[0.12em] text-label uppercase">Renovação · dia {QUOTA_RENEWAL_DAY}</div>
-            <Pill tone={renewal.alert || renewal.dueToday ? "amber" : "muted"}>
-              {renewal.dueToday ? "RENOVA HOJE" : renewal.alert ? `ALERTA · ${renewal.daysLeft} d` : `em ${renewal.daysLeft} d`}
-            </Pill>
-          </div>
+          <div className="text-[10px] tracking-[0.12em] text-label uppercase">Benefícios & cotas</div>
           <ul className="mt-1.5 grid gap-1.5">
             {QUOTA_PLANS.map((p) => (
               <li key={p.group}>

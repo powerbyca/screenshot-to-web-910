@@ -80,7 +80,7 @@ export const DOCK_GROUPS: DockGroup[] = [
     label: "Mídia, Dark & Empresas",
     spaces: [
       { id: "video-flow", label: "Estúdio Vídeo Dark & Google Flow", kind: "video-flow", icon: "Clapperboard" },
-      { id: "explainer", label: "Explainer Studio (ManimGL + Tecla M)", kind: "explainer", icon: "Sigma" },
+      { id: "explainer", label: "Explainer Studio (ManimGL)", kind: "explainer", icon: "Sigma" },
       { id: "colab", label: "Estação Colab PRO", kind: "colab", icon: "Cpu" },
       { id: "ebooks", label: "E-books & Docs", kind: "ebooks", icon: "BookOpen" },
       { id: "before-after", label: "Estúdio Criativo Antes/Depois", kind: "before-after", icon: "SplitSquareHorizontal" },
@@ -195,10 +195,11 @@ export const PORT_NAMES: Record<number, string> = {
   20128: "OmniRoute",
   3100: "HUD",
   8643: "Áudio",
-  8010: "Voz :8010",
-  8030: "Voz :8030",
-  8020: "Voz :8020",
-  4730: "Voz :4730",
+  8010: "STT",
+  8030: "TTS",
+  8020: "Kokoro",
+  4730: "Roast",
+  8650: "Bridge",
   5432: "Postgres",
   5678: "n8n",
   6379: "Redis",
@@ -211,11 +212,25 @@ export const DELIVERIES_PATH = "E:\\ENTREGAS_APROVADAS_COMANDANTE";
 export const QUOTA_RENEWAL_DAY = 13;
 export const QUOTA_ALERT_DAYS: readonly [number, number] = [10, 12];
 export const QUOTA_PLANS = [
-  { group: "Revolut Metal", renewsOnDay: true, items: ["Lovable · 100 cr.", "Picsart Pro", "NordVPN Plus"] },
-  { group: "Google AI Pro / Colab PRO", renewsOnDay: false, items: ["200 un./mês"] },
+  { group: "Revolut Metal", renewsOnDay: false, items: ["Lovable Lite (12m)", "Bônus único 100 cr. (não renova dia 13)", "Picsart Pro", "NordVPN Plus"] },
+  { group: "Lovable Diário", renewsOnDay: false, items: ["5 cr./dia às 21h BRT (não cumulativos)"] },
+  { group: "Google AI Pro / Colab PRO", renewsOnDay: false, items: ["Cotas reais no snapshot · -- sem leitura"] },
 ] as const;
 
 export const ALL_SPACES: DockSpace[] = DOCK_GROUPS.flatMap((g) => g.spaces);
+
+export const SPACE_FILTERS = [
+  { id: "all", label: "Todos" }, { id: "code", label: "Código" },
+  { id: "creative", label: "Criativo" }, { id: "business", label: "Negócios" },
+  { id: "systems", label: "Sistemas" }, { id: "personal", label: "Pessoal" },
+] as const;
+export function spaceCategory(id: string): string {
+  if (["github", "apify", "freela", "lovable", "opencode", "colab"].includes(id)) return "code";
+  if (["video-flow", "explainer", "ebooks", "before-after"].includes(id)) return "creative";
+  if (["kivio-shop", "kivio-com", "fiscal"].includes(id)) return "business";
+  if (["rmm", "pc-control", "s23-byd"].includes(id)) return "systems";
+  return "personal";
+}
 
 export function findSpace(id: string): DockSpace | undefined {
   return ALL_SPACES.find((s) => s.id === id);

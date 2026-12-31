@@ -1,7 +1,9 @@
 import { ClientOnly, createFileRoute } from "@tanstack/react-router";
 import { MetaOS } from "@/components/jarvis/MetaOS";
+import { z } from "zod";
 
 export const Route = createFileRoute("/")({
+  validateSearch: z.object({ spaceFilter: z.string().optional() }),
   head: () => ({
     meta: [
       { title: "Jarvis Meta-OS · Power by CA" },

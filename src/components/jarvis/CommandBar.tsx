@@ -92,7 +92,7 @@ export function CommandBar({
   };
 
   return (
-    <div className="glass w-full min-w-0 rounded-xl p-2">
+    <div className="hud-command glass w-full min-w-0 rounded-xl p-2">
       <PhantomBanner />
       {pendingImage && (
         <div className="mb-2 flex items-center gap-2">

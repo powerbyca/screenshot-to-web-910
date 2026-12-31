@@ -1,12 +1,12 @@
 import { lazy, Suspense, useState } from "react";
-import { ClientOnly } from "@tanstack/react-router";
+import { ClientOnly, useNavigate, useSearch } from "@tanstack/react-router";
 import {
   BookOpen, Boxes, BrainCircuit, Briefcase, Bug, Clapperboard, Code2, Cpu, Github, Globe, Globe2, HardDrive, Heart, Landmark, ListTodo,
   MessagesSquare, MonitorPlay, Network, PackageCheck, RadioTower, ShieldCheck, ShoppingBag, Sigma, Smartphone, Sparkles, SplitSquareHorizontal, Wallet, ChevronDown,
   type LucideIcon,
 } from "lucide-react";
 import { useJarvis } from "@/store/jarvisStore";
-import { CORE_GROUP_IDS, DOCK_GROUPS, findSpace, type DockGroup, type DockSpace } from "@/lib/catalog";
+import { CORE_GROUP_IDS, DOCK_GROUPS, findSpace, SPACE_FILTERS, spaceCategory, type DockGroup, type DockSpace } from "@/lib/catalog";
 import type { SpaceState } from "@/types/jarvis";
 import { cn } from "@/lib/utils";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -21,6 +21,8 @@ import { activateModule } from "@/lib/moduleNavigation";
 import { MediaCascadeSpace } from "./spaces/MediaCascadeSpace";
 import { EyeGlobeSpace } from "./spaces/EyeGlobeSpace";
 import { SnapshotBlock } from "./cockpit/Blocks";
+import { Orb } from "./Orb";
+import { deriveOrbState } from "@/store/jarvisStore";
 
 const MesaDiretora = lazy(() => import("./MesaDiretora"));
 const SecondBrain = lazy(() => import("./SecondBrain"));
@@ -37,9 +39,16 @@ function GraphFallback() {
 
 function SpaceSummaryGrid() {
   const spaces = useJarvis((s) => s.spaces);
+  const { spaceFilter } = useSearch({ from: "/" });
+  const navigate = useNavigate({ from: "/" });
+  const selected = SPACE_FILTERS.some((f) => f.id === spaceFilter) ? spaceFilter : "all";
   return (
-    <div className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6">
-      {DOCK_GROUPS.filter((g) => !CORE_GROUP_IDS.includes(g.id)).flatMap((g) => g.spaces).map((sp) => {
+    <div className="grid gap-3">
+    <div aria-label="Filtros de espaços" className="space-filters scrollbar-none flex gap-1 overflow-x-auto">
+      {SPACE_FILTERS.map((f) => <button type="button" key={f.id} aria-pressed={selected === f.id} onClick={() => void navigate({ search: (prev) => ({ ...prev, spaceFilter: f.id === "all" ? undefined : f.id }), replace: true, resetScroll: false })} className={cn("ctl h-8 rounded-full", selected === f.id && "border-amber/50 text-gold")}>{f.label}</button>)}
+    </div>
+    <div aria-label="Grade dos espaços" className="space-grid grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6">
+      {DOCK_GROUPS.filter((g) => !CORE_GROUP_IDS.includes(g.id)).flatMap((g) => g.spaces).filter((sp) => selected === "all" || spaceCategory(sp.id) === selected).map((sp) => {
         const st = spaces[sp.id];
         const Icon = SPACE_ICONS[sp.icon] ?? Sparkles;
         const live = !!st && (!!st.frame || !!st.streamUrl);
@@ -49,19 +58,21 @@ function SpaceSummaryGrid() {
             key={sp.id}
             type="button"
             onClick={() => activateModule(sp.id, "dashboard")}
-            className="glass grid min-w-0 gap-1 rounded-lg p-2 text-left hover:border-amber/40"
+            data-space-category={spaceCategory(sp.id)}
+            className="space-card glass grid min-w-0 gap-1 rounded-lg p-2 text-left hover:border-amber/40"
           >
             <div className="flex min-w-0 items-center gap-1.5">
-              <Icon className="size-3.5 shrink-0 text-amber" />
-              <span className="truncate text-[11px] text-titanium">{sp.label}</span>
+              <Icon className="space-card-icon size-3.5 shrink-0 text-amber" />
+              <span className="space-card-label truncate text-[11px] text-titanium">{sp.label}</span>
             </div>
             <div className="flex gap-1">
               <Pill tone={live ? "ok" : "muted"}>{live ? "STREAM" : "--"}</Pill>
-              <Pill tone={cursors ? "amber" : "muted"}>{cursors} cursores</Pill>
+              <Pill tone={cursors ? "amber" : "muted"}>{live ? cursors : "--"} cursores</Pill>
             </div>
           </button>
         );
       })}
+    </div>
     </div>
   );
 }
@@ -164,7 +175,7 @@ function Dock() {
   const { groups, standby } = useDockSections();
   const [standbyOpen, setStandbyOpen] = useState(false);
   return (
-    <nav aria-label="Dock de espaços dedicados" className="hidden w-64 shrink-0 lg:block">
+    <nav aria-label="Dock de espaços dedicados" className="hud-dock hidden w-64 shrink-0 lg:block">
       <div className="glass sticky top-[150px] max-h-[calc(100dvh-162px)] overflow-y-auto rounded-lg p-2">
         {groups.map((g, gi) => (
           <div key={g.id} className={cn(gi > 0 && "mt-3 border-t border-hairline pt-3")}>
@@ -234,14 +245,15 @@ function MobileDock() {
 }
 
 export function Dashboard() {
+  const orbState = useJarvis(deriveOrbState);
   const activeId = useJarvis((s) => s.ui.activeSpace);
   const space = findSpace(activeId) ?? DOCK_GROUPS[0]!.spaces[0]!;
   return (
-    <div className="flex gap-3 p-3">
+    <div className="hud-dashboard flex gap-3 p-3">
       <Dock />
       <main className="grid min-w-0 flex-1 content-start gap-3">
         <MobileDock />
-        <h1 className="text-lg font-semibold tracking-wide text-titanium">{space.label}</h1>
+        <div className="flex min-w-0 items-center justify-between gap-3"><h1 className="text-lg font-semibold tracking-wide text-titanium">{space.label}</h1><div className="hud-dashboard-core" aria-hidden><Orb state={orbState} size={76} /></div></div>
         <SpaceContent space={space} />
       </main>
     </div>

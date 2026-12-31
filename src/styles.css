@@ -159,6 +159,173 @@
   backdrop-filter: blur(14px) saturate(120%);
 }
 
+@utility scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar { display: none; width: 0; height: 0; }
+}
+
+/* Shared corrections stay active in both visual modes. */
+.hud-telemetry {
+  mask-image: linear-gradient(to right, transparent, black 10px, black calc(100% - 10px), transparent);
+  cursor: grab;
+  user-select: none;
+}
+.hud-telemetry:active { cursor: grabbing; }
+.hud-telemetry[data-collapsed="true"] { height: 0; padding-block: 0; border: 0; overflow: hidden; visibility: hidden; }
+.hud-dashboard-core { display: none; }
+
+/* Cinema is scoped: removing the attribute restores the classic tokens and layout. */
+[data-hud-visual="cinema"] {
+  --obsidian: #06070B;
+  --titanium: #F8FAFC;
+  --label: #CBD5E1;
+  --surface: rgba(10, 12, 18, 0.72);
+  --surface-2: rgba(10, 12, 18, 0.70);
+  --hairline: rgba(246, 196, 109, 0.16);
+  --hud-code: #F6C46D;
+  --hud-creative: #F28C52;
+  --hud-business: #34D399;
+  --hud-systems: #38BDF8;
+  --hud-personal: #A78BFA;
+  --hud-blur: 16px;
+  background-color: var(--obsidian);
+  background-image: none;
+  color: var(--titanium);
+}
+[data-hud-visual="cinema"] .tech-grid { background-image: none; background-color: transparent; }
+[data-hud-visual="cinema"] .glass {
+  background: var(--surface);
+  border-color: var(--hairline);
+  backdrop-filter: none;
+  box-shadow: inset 0 1px 0 rgba(246, 196, 109, 0.08), 0 12px 32px -24px rgba(0,0,0,0.65);
+}
+[data-hud-visual="cinema"] .bg-card,
+[data-hud-visual="cinema"] .bg-surface,
+[data-hud-visual="cinema"] .bg-surface-2 { background-color: var(--surface); }
+[data-hud-visual="cinema"] .border-dashed { border-style: solid; border-color: rgba(246,196,109,0.10); }
+[data-hud-visual="cinema"] .hud-header,
+[data-hud-visual="cinema"] .hud-command,
+[data-hud-visual="cinema"] .stage-crystal { backdrop-filter: blur(var(--hud-blur)); }
+[data-hud-visual="cinema"] .ctl { backdrop-filter: none; }
+[data-hud-visual="cinema"] .stage-depth,
+[data-hud-visual="cinema"] .stage-inner .glass { backdrop-filter: none; }
+[data-hud-visual="cinema"] .hud-dashboard-core { display: block; }
+[data-hud-visual="cinema"] .hud-dashboard-core [role="status"] { display: none; }
+[data-hud-visual="cinema"] .jarvis-atmosphere {
+  background: radial-gradient(ellipse at 48% 25%, rgba(230,159,56,0.10), transparent 55%), radial-gradient(ellipse at 80% 80%, rgba(246,196,109,0.04), transparent 50%), var(--obsidian);
+}
+.hud-sparks { position: absolute; inset: 0; overflow: hidden; }
+.hud-sparks i {
+  position: absolute;
+  width: 2px; height: 2px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 6px rgba(246,196,109,0.35);
+  animation: hud-spark-drift 16s ease-in-out infinite;
+  opacity: 0;
+}
+@keyframes hud-spark-drift {
+  0%,100% { transform: translate3d(0,30px,0); opacity: 0; }
+  45% { opacity: .42; }
+  80% { transform: translate3d(24px,-70px,0); opacity: .1; }
+}
+[data-hud-visual="cinema"] .hud-dock > .glass {
+  top: 88px;
+  max-height: calc(100dvh - 100px);
+  background: rgba(10,12,18,0.68);
+}
+[data-hud-visual="cinema"] .space-card {
+  --space-accent: var(--hud-code);
+  position: relative;
+  overflow: hidden;
+  background: rgba(10,12,18,0.70);
+  border-color: color-mix(in srgb, var(--space-accent) 18%, transparent);
+  transition: transform 180ms, border-color 180ms, box-shadow 180ms;
+  backdrop-filter: none;
+  padding: 12px;
+  gap: 8px;
+}
+[data-hud-visual="cinema"] .space-card-label { white-space: normal; overflow: visible; line-height: 1.4; }
+[data-hud-visual="cinema"] .space-card::before {
+  content: ""; position: absolute; top: 0; left: 12px; right: 12px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--space-accent), transparent); opacity: .7;
+}
+[data-hud-visual="cinema"] [data-space-category="creative"] { --space-accent: var(--hud-creative); }
+[data-hud-visual="cinema"] [data-space-category="business"] { --space-accent: var(--hud-business); }
+[data-hud-visual="cinema"] [data-space-category="systems"] { --space-accent: var(--hud-systems); }
+[data-hud-visual="cinema"] [data-space-category="personal"] { --space-accent: var(--hud-personal); }
+[data-hud-visual="cinema"] .space-card-icon {
+  width: 28px; height: 28px; padding: 4px; border-radius: 6px;
+  color: var(--space-accent);
+  background: color-mix(in srgb, var(--space-accent) 12%, transparent);
+  box-shadow: 0 0 14px -8px var(--space-accent);
+}
+@media (hover:hover) {
+  [data-hud-visual="cinema"] .space-card:hover {
+    transform: translate3d(0,-2px,0);
+    border-color: color-mix(in srgb, var(--space-accent) 48%, transparent);
+    box-shadow: 0 8px 25px -18px var(--space-accent);
+  }
+}
+
+/* Two thin desktop rows without remounting any tested control. */
+@media (min-width: 1100px) {
+  [data-hud-visual="cinema"] .space-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  [data-hud-visual="cinema"] .hud-header-layout {
+    display: grid;
+    grid-template-columns: minmax(260px,1fr) auto auto auto;
+    grid-template-areas: "brand views profiles actions" "telemetry telemetry telemetry telemetry";
+    align-items: center; gap: 0 8px; padding: 4px 12px;
+  }
+  [data-hud-visual="cinema"] .hud-header-top,
+  [data-hud-visual="cinema"] .hud-selectors { display: contents; }
+  [data-hud-visual="cinema"] .hud-brand { grid-area: brand; gap: 8px; min-height: 38px; }
+  [data-hud-visual="cinema"] .hud-brand > div { display: flex; align-items: center; gap: 8px; }
+  [data-hud-visual="cinema"] .hud-brand > div > div:first-child { font-size: 10px; letter-spacing: .06em; }
+  [data-hud-visual="cinema"] .hud-brand > div > div:last-child { margin-top: 0; }
+  [data-hud-visual="cinema"] .hud-brand > button { padding: 6px; }
+  [data-hud-visual="cinema"] .hud-brand > button > span { display: none; }
+  [data-hud-visual="cinema"] .hud-views { grid-area: views; margin-left: 0; }
+  [data-hud-visual="cinema"] .hud-devices { grid-area: profiles; }
+  [data-hud-visual="cinema"] .hud-profiles button > span { display: none; }
+  [data-hud-visual="cinema"] .hud-actions { grid-area: actions; gap: 4px; }
+  [data-hud-visual="cinema"] .hud-actions button > span:not(.telemetry) { display: none; }
+  [data-hud-visual="cinema"] .hud-orientation button { font-size: 9px; padding-inline: 4px; }
+  [data-hud-visual="cinema"] .hud-header-layout:has(.hud-orientation) { grid-template-columns: minmax(190px,1fr) auto auto auto; gap: 0 4px; }
+  [data-hud-visual="cinema"] .hud-telemetry { grid-area: telemetry; height: 28px; gap: 12px; padding: 3px 8px; }
+  [data-hud-visual="cinema"] .hud-telemetry > div:not([aria-label="Portas"]) { flex-direction: row; align-items: center; gap: 5px; }
+  [data-hud-visual="cinema"] .hud-telemetry > div > span { margin-top: 0; }
+  [data-hud-visual="cinema"] .hud-telemetry[data-collapsed="true"] { height: 0; padding: 0; }
+}
+@media (min-width: 1536px) {
+  [data-hud-visual="cinema"] .space-grid { grid-template-columns: repeat(6,minmax(0,1fr)); }
+}
+@media (max-width: 1099px) {
+  [data-hud-visual="cinema"] .hud-header-layout { padding: 6px 8px; gap: 5px; }
+  [data-hud-visual="cinema"] .hud-header-top { gap: 4px; }
+  [data-hud-visual="cinema"] .hud-brand { gap: 4px; }
+  [data-hud-visual="cinema"] .hud-brand > div > div:first-child { font-size: 10px; letter-spacing: .04em; }
+  [data-hud-visual="cinema"] .hud-brand > button { padding: 6px; }
+  [data-hud-visual="cinema"] .hud-brand > button > span { display: none; }
+  [data-hud-visual="cinema"] .hud-actions { gap: 3px; }
+  [data-hud-visual="cinema"] .hud-actions button { padding-inline: 5px; }
+  [data-hud-visual="cinema"] .hud-actions button > span:not(.telemetry) { display: none; }
+  [data-hud-visual="cinema"] .hud-brand .telemetry { font-size: 8px; padding: 3px; }
+  [data-hud-visual="cinema"] .hud-telemetry { gap: 10px; padding-top: 4px; }
+}
+[data-hud-visual="cinema"][data-device-profile="byd"],
+[data-hud-visual="cinema"][data-device-profile="s23"] { --hud-blur: 8px; }
+@media (max-width: 767px) {
+  [data-hud-visual="cinema"] { --hud-blur: 8px; }
+  [data-hud-visual="cinema"] .hud-actions button[aria-label^="Trava"] { padding-inline: 4px; }
+  [data-hud-visual="cinema"] .hud-header-top { grid-template-columns: minmax(0,1fr) auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hud-sparks i { animation: none; opacity: .15; }
+  [data-hud-visual="cinema"] .space-card { transition: none; }
+}
+
 /* Lâmina frameless do Palco Fluido: sem borda de janela, só vidro e sombra */
 @utility blade {
   background-color: color-mix(in oklab, var(--surface) 86%, transparent);

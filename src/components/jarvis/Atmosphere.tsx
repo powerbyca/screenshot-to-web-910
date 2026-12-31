@@ -33,11 +33,12 @@ interface Particle {
  * Fundo atmosférico vivo: névoas radiais lentas em Cobre/Âmbar/Ouro e partículas que nascem
  * do centro do Orbe e se espalham pela tela. Decorativo (não representa nenhuma leitura).
  */
-export function Atmosphere() {
+export function Atmosphere({ gpu = false }: { gpu?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const cinema = useJarvis((s) => s.ui.presentation);
 
   useEffect(() => {
+    if (gpu) return;
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
@@ -141,14 +142,14 @@ export function Atmosphere() {
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", resize);
     };
-  }, []);
+  }, [gpu]);
 
   return (
     <div aria-hidden className="jarvis-atmosphere pointer-events-none fixed inset-0 -z-10 overflow-hidden transition-opacity duration-700" style={{ opacity: cinema ? 0.6 : 1 }}>
       <div className="jarvis-mist jarvis-mist-a" />
       <div className="jarvis-mist jarvis-mist-b" />
       <div className="jarvis-mist jarvis-mist-c" />
-      <canvas ref={canvasRef} className="absolute inset-0 size-full" />
+      {gpu ? <div className="hud-sparks">{Array.from({ length: 24 }, (_, i) => <i key={i} style={{ left: `${(i * 37) % 100}%`, top: `${(i * 23) % 100}%`, animationDelay: `${-i * 0.7}s`, animationDuration: `${12 + i % 7}s` }} />)}</div> : <canvas ref={canvasRef} className="absolute inset-0 size-full" />}
     </div>
   );
 }
